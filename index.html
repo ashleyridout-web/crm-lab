@@ -1,0 +1,1307 @@
+<title>CRM Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab notebook. Missions on the left of a wide grid, control panel as grouped instrument rows, results as tiles over small-multiple charts. One column on phones. */
+:root{
+  --bg:#f3f5f2; --panel:#ffffff; --panel2:#eef2ee; --ink:#14201e; --muted:#5d6b67; --line:#d9e0db;
+  --accent:#00897b; --accent-ink:#ffffff; --warm:#c0702a; --good:#2e7d4f; --bad:#b3261e; --warn:#9a6400;
+  --good-bg:#e3f2e8; --bad-bg:#fbe7e5; --warn-bg:#fbf0dc; --chip:#e4ebe6;
+  --display:"Montserrat","Segoe UI",system-ui,sans-serif; --body:"Work Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1413;--panel:#162120;--panel2:#1c2928;--ink:#e6efec;--muted:#9fb1ac;--line:#2a3a37;--accent:#1fa596;--accent-ink:#04201c;--warm:#cc7a38;--good:#5cc28a;--bad:#ff8a80;--warn:#e0b04a;--good-bg:#173226;--bad-bg:#3a1c1a;--warn-bg:#352a12;--chip:#22312f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1413;--panel:#162120;--panel2:#1c2928;--ink:#e6efec;--muted:#9fb1ac;--line:#2a3a37;--accent:#1fa596;--accent-ink:#04201c;--warm:#cc7a38;--good:#5cc28a;--bad:#ff8a80;--warn:#e0b04a;--good-bg:#173226;--bad-bg:#3a1c1a;--warn-bg:#352a12;--chip:#22312f;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(28px,5vw,40px);font-weight:800}
+h2{font-size:clamp(21px,3.4vw,26px);font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 16px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.linkbtn{border:0;background:none;color:var(--accent);font-weight:600;padding:4px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.biz{display:flex;flex-direction:column;gap:12px}
+.biz .tag{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;background:var(--chip);color:var(--muted);letter-spacing:.04em}
+.snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.snap div{background:var(--panel2);border-radius:8px;padding:8px}
+.snap b{display:block;font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.snap span{font-size:11px;color:var(--muted)}
+.mlist{display:flex;flex-direction:column;gap:6px}
+.mrow{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px}
+.mrow:hover{border-color:var(--accent)}
+.mrow b{font-weight:600}
+.pill{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.done{background:var(--good-bg);color:var(--good)}
+.pill.tried{background:var(--warn-bg);color:var(--warn)}
+.pill.new{background:var(--chip);color:var(--muted)}
+.brief{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.brief{grid-template-columns:1fr}}
+.goal{border-left:4px solid var(--accent);padding:10px 14px;background:var(--panel2);border-radius:0 10px 10px 0;display:flex;flex-direction:column;gap:6px}
+.goal li{margin-left:-18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile .l{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.tile .d{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.d.up{color:var(--good)}.d.down{color:var(--bad)}.d.flat{color:var(--muted)}
+.tile .nc{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.panelgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media (max-width:900px){.panelgrid{grid-template-columns:1fr}}
+.lgroup{display:flex;flex-direction:column;gap:2px}
+.lgroup h3{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500;margin:6px 0 4px}
+.lever{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+@media (max-width:560px){.lever{grid-template-columns:1fr;gap:6px}}
+.lever .nm{font-weight:600;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.lever .nm small{font-weight:400;color:var(--muted);font-size:12px}
+.lever .hp{font-size:12.5px;color:var(--muted);line-height:1.4}
+.lever.changed .nm::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warm);display:inline-block;transform:translateY(-1px)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--panel2);padding:3px;border-radius:9px}
+.seg button{flex:1 1 auto;border:0;background:none;border-radius:7px;padding:7px 10px;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rng{display:flex;gap:10px;align-items:center}
+.rng input{flex:1;accent-color:var(--accent);min-width:0}
+.rng output{font-family:var(--mono);min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.side{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px}
+.chg{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.chg div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.chg b{font-weight:600;font-family:var(--mono);font-size:12.5px}
+.banner{display:flex;gap:14px;align-items:center;border-radius:14px;padding:16px 18px;border:1px solid var(--line)}
+.banner.ok{background:var(--good-bg);border-color:var(--good)}
+.banner.no{background:var(--bad-bg);border-color:var(--bad)}
+.banner .big{font-family:var(--display);font-weight:800;font-size:22px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--accent);vertical-align:middle;margin-right:6px}
+.legend i.b{border-top:2.5px dashed var(--warm)}
+.legend i.band{height:10px;border:0;background:var(--accent);opacity:.18;border-radius:3px}
+.tile .rg{font-size:11px;color:var(--ink);font-family:var(--mono);opacity:.8}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 6px;position:relative;min-width:0}
+.chart h4{font-family:var(--body);font-size:13px;font-weight:600;margin-bottom:4px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.tt{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-family:var(--mono);font-size:12px;padding:6px 8px;border-radius:6px;white-space:nowrap;z-index:5}
+.events{display:flex;flex-direction:column;gap:6px}
+.ev{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--panel2)}
+.ev .m{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:28px;padding-top:2px}
+.ev.bad{background:var(--bad-bg)}.ev.good{background:var(--good-bg)}.ev.warn{background:var(--warn-bg)}
+.ev .ic{font-weight:700}
+.ev.bad .ic{color:var(--bad)}.ev.good .ic{color:var(--good)}.ev.warn .ic{color:var(--warn)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono);font-size:12.5px}
+.coach{display:flex;flex-direction:column;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.coachgrid{display:flex;flex-direction:column-reverse;gap:14px}
+.refpanel{min-width:0}
+#refBox{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#refBox>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+.refin{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+.refsec{border-top:1px solid var(--line);padding-top:8px}
+.refsec>summary{cursor:pointer;font-weight:600;font-size:14px}
+.refbody{margin-top:8px;font-size:13.5px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.refbody .events{display:flex;flex-direction:column;gap:6px}
+.refbody .ev{font-size:13px;padding:6px 8px}
+.reft{font-size:12.5px}.reft td,.reft th{padding:4px 8px;white-space:nowrap}
+@media (min-width:1100px){.coachgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);align-items:start}.coachgrid .coach{margin:0}.refpanel{position:sticky;top:12px}#refBox[open]{max-height:calc(100vh - 24px);overflow:auto}}
+.msg{border-radius:14px;padding:12px 14px;line-height:1.55}
+.msg.ai{background:var(--panel);border:1px solid var(--line)}
+.msg.me{background:var(--panel2);align-self:flex-end;max-width:88%;white-space:pre-wrap}
+.msg .who{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.msg h4{font-family:var(--display);font-size:15px;margin:12px 0 4px;color:var(--accent)}
+.msg ul{margin:4px 0;padding-left:20px}
+.msg p+p{margin-top:8px}
+.composer{display:flex;flex-direction:column;gap:8px}
+[hidden]{display:none!important}
+.composer textarea{width:100%;box-sizing:border-box;min-height:110px;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.thinking{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
+.thinking i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1s ease-in-out infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{50%{opacity:.25}}
+.stage{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap}
+.stage span{padding:2px 8px;border-radius:999px;background:var(--chip)}
+.stage span.on{background:var(--accent);color:var(--accent-ink)}
+.hist{display:flex;flex-direction:column;gap:8px}
+.sync{font-size:12px;color:var(--muted)}
+#v-life label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+#v-life select,#v-life input[type=number]{font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0}
+#v-life .seg{overflow-x:auto;flex-wrap:nowrap}#v-life .seg button{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main class="wrap" id="app">
+  <section id="v-home">
+    <div class="top">
+      <div><div class="eyebrow">Lifecycle and retention simulator</div><h1>CRM Lab</h1></div>
+      <div style="display:flex;gap:8px"><button class="btn" id="goHist">Run history</button></div>
+    </div>
+    <p class="muted" style="max-width:68ch">Pick a business and a mission, change the levers you'd pull in a real job, and run the months forward. Each run is compared with what would have happened if you changed nothing. Afterwards, a CRM lead asks you to explain your thinking, interviews you on it and then gives feedback.</p>
+    <div><div class="eyebrow">Week by week</div><h2>Lifecycle missions · Rooted</h2><p class="muted" style="max-width:70ch;margin-top:4px">Run Rooted's CRM like the real job. Dig into sign-up sources, sequences email by email, campaigns, tenure and cancellation data. Queue changes with limited team time, run A/B tests, and advance a week at a time.</p></div>
+    <div class="grid3" id="lifeList"></div>
+    <div style="margin-top:8px"><div class="eyebrow">Five-minute practice</div><h2>Quick missions</h2></div>
+    <div class="grid3" id="bizList"></div>
+    <div class="sync" id="syncNote"></div>
+  </section>
+
+  <section id="v-life" hidden></section>
+  <section id="v-brief" hidden></section>
+  <section id="v-panel" hidden></section>
+  <section id="v-results" hidden></section>
+  <section id="v-coach" hidden></section>
+  <section id="v-hist" hidden></section>
+</main>
+
+<script>
+(function(){const show=m=>{let d=document.getElementById("errbar");if(!d){d=document.createElement("div");d.id="errbar";d.style.cssText="position:fixed;top:8px;left:8px;right:8px;z-index:99;background:#b3261e;color:#fff;padding:10px 12px;border-radius:8px;font:13px monospace;white-space:pre-wrap";d.onclick=()=>d.remove();(document.body||document.documentElement).appendChild(d)}d.textContent="Error (tap to hide): "+m};
+window.addEventListener("error",e=>show((e.message||"")+" @ "+(e.lineno||"")+":"+(e.colno||"")+(e.error&&e.error.stack?"\n"+String(e.error.stack).split("\n").slice(0,4).join("\n"):"")));
+window.addEventListener("unhandledrejection",e=>show("promise: "+(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));})();
+/* ===================== MODEL ===================== */
+const BIZ={
+ rooted:{id:"rooted",name:"Rooted",type:"sub",tag:"Subscription",line:"Women's health supplements · £29 a month",about:"A three-year-old DTC brand selling a monthly supplement subscription for perimenopause and hormone health. Most customers find it through Meta ads, then join the email list. You own email, SMS and retention.",price:29,gm:.68,traffic:60000,cvr:.0055,capture:.018,carts:600,listBuy:.2,
+  start:{L:42000,E:.38,rep:78,S:5200,baseChurn:.095,dd:.2,ds:.25,dsc:.2,CP:3000}},
+ stride:{id:"stride",name:"Stride & Co",type:"ecom",tag:"Ecommerce",line:"Running kit and accessories · £62 average order",about:"An online running brand selling shoes, kit and accessories. Customers buy one-off, so growth depends on getting them back for a second and third order. Sales events are common and the list has grown fast.",aov:62,gm:.52,traffic:90000,cvr:.0075,capture:.015,carts:4200,listBuy:1,
+  start:{L:68000,E:.26,rep:76,O:10080,P:3920,repBase:.02,dd:.35,ds:.3}},
+ kinetic:{id:"kinetic",name:"Kinetic",type:"app",tag:"App membership",line:"Home physio and strength app · £12.99 a month",about:"An app with guided rehab and strength plans. People start a 7-day free trial, then pay monthly. Free users and trial drop-outs sit on the email list. You own onboarding, email, push-style nudges and retention.",price:12.99,gm:.85,traffic:70000,cvr:.03,capture:.02,carts:0,listBuy:.6,
+  start:{L:31000,E:.42,rep:88,S:7400,baseChurn:.082,tc:.2,dd:.1,ds:.2,dsc:.15,CP:4000}}
+};
+const DEFAULT_LV={freq:2,discount:10,content:50,personal:"name",segment:"none",sunset:"off",doi:false,popup:"discount",welcome:"basic",abandon:"single",postp:false,retention:"off",sms:"off",special:false};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function rng(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const COST={welcome:{basic:1,series:3},abandon:{single:1,series:3},postp:{on:2},retention:{prechurn:2,winback:2,both:4},segment:{engagement:2,behaviour:5},personal:{dynamic:5},sms:{flows:3,full:5},special:{on:3},sunset:{"180":1,"90":1},doi:{on:1},popup:{discount:1,quiz:3}};
+const kv=v=>v===true?"on":v===false?"off":String(v);
+function leverCost(k,from,to,B){
+ if(k==="content")return Math.max(0,Math.ceil((to-from)/20));
+ const t=COST[k];if(!t)return 0;
+ let c=x=>{let v=t[kv(x)]||0;if(k==="abandon"&&B.type==="app")v=v?v+1:0;if(k==="special")v=v?{sub:3,ecom:6,app:2}[B.type]:0;return v};
+ return Math.max(0,c(to)-c(from));
+}
+function budgetUsed(startLv,lv,B){let n=0;for(const k in lv)if(lv[k]!==startLv[k])n+=leverCost(k,startLv[k],lv[k],B);return n}
+function builtSet(startLv,lv,B){return new Set(Object.keys(lv).filter(k=>lv[k]!==startLv[k]&&COST[k]&&leverCost(k,startLv[k],lv[k],B)>0))}
+function step(B,st,lv,R,ctx){
+ const N=a=>1+(R()-.5)*a;
+ const sl=ctx.start,ramp=ctx.m<=0?1:ctx.m===1?.35:ctx.m===2?.75:1;
+ const W=k=>ctx.built.has(k)?ramp:1;
+ const U=k=>(ctx.u&&ctx.u[k])||1;
+ const P=(k,t)=>{const w=W(k)*U(k),x=t[kv(sl[k])],y=t[kv(lv[k])];return x+(y-x)*w};
+ const f=lv.freq,sends=f*4.33,d=lv.discount/100,v=lv.content/100;
+ const dataQ={none:.4,engagement:.7,behaviour:1}[lv.segment];
+ const segB=P("segment",{none:0,engagement:.12,behaviour:.22});
+ const perB=P("personal",{none:0,name:.03,dynamic:.03+.09*dataQ});
+ const r=clamp(.42+segB+perB+.12*(1-Math.abs(v-.6)/.6),.3,.95);
+ const opt=2+P("segment",{none:0,engagement:.8,behaviour:1.5})+P("personal",{none:0,name:0,dynamic:.5*dataQ});
+ const flowLoad=P("welcome",{off:0,basic:.05,series:.3})+P("abandon",{off:0,single:.1,series:.3})+P("postp",{off:0,on:.25})+P("retention",{off:0,prechurn:.2,winback:.15,both:.35});
+ const F=(1+.35*Math.pow(Math.max(0,f+flowLoad-opt),1.3))*(lv.sms==="full"?1.08:1);
+ const keepUn={off:1,"180":.45,"90":.2}[lv.sunset];
+ const eng=st.L*st.E,un=st.L*(1-st.E),sentTo=eng+un*keepUn;
+ const u=un*keepUn/sentTo,uEff=u*(1-P("segment",{none:0,engagement:.5,behaviour:.5})),Esent=1-u;
+ const cr=.0006*F*(.6+1.4*uEff)*(1.4-r)*(lv.doi?.8:1)*(1+st.ds*.4)*N(.1);
+ const ur=.0022*F*(1.3-r)*(1+st.ds*.3)*N(.1);
+ const rt=clamp(100-Math.max(0,cr-.0003)*30000-uEff*20,30,99);st.rep+=(rt-st.rep)*.35;
+ const ib=clamp(.6+(st.rep-40)/60*.39,.4,.985);
+ const open=clamp((.16+.34*Esent)*(.7+.5*r)/Math.sqrt(F),.03,.7);
+ const ctr=open*.1*(.7+.6*r)*(1+d*.5);
+ const conv=.035*(1+d*1.2)*P("personal",{none:1,name:1,dynamic:1+.15*dataQ})*(d<.05?1-st.dd*.5:1)*N(.06);
+ let camp=sentTo*ib*(1-Math.exp(-sends*ctr*conv))*B.listBuy;
+ if(lv.sms==="full")camp*=1+.15*W("sms")*U("sms");
+ const cap=B.capture*{none:.6,discount:1.6,quiz:1.35}[lv.popup]*(lv.doi?.75:1),newSubs=B.traffic*cap*N(.05);
+ const dsNew={none:.2,discount:.45,quiz:.15}[lv.popup];
+ const wc=P("welcome",{off:.02,basic:.045,series:.065})*(lv.popup==="discount"?1.25:lv.popup==="quiz"?1.15:1)*P("personal",{none:1,name:1,dynamic:1+.1*dataQ});
+ const welcome=newSubs*wc*ib;
+ st.ga=clamp((st.ga||0)+(lv.abandon==="series"&&B.type!=="app"?.04*W("abandon"):-.03),0,.3);
+ const recov=P("abandon",{off:0,single:.06,series:.1})+(B.carts?P("sms",{off:0,flows:.04,full:.04}):0);
+ const aband=B.carts*(1+st.ga)*recov*ib*N(.06);
+ const lost=Math.min(sentTo*.5,sentTo*(sends+flowLoad*4.33)*(ur+cr));
+ st.ds=(st.ds*st.L+newSubs*dsNew)/(st.L+newSubs);
+ st.L=Math.max(1000,st.L+newSubs-lost-st.L*.004);
+ const tE=clamp(.18+.42*r-.07*(F-1)+.06*v-(lv.popup==="discount"?.03:0),.08,.75);st.E+=(tE-st.E)*.22;
+ st.dd=clamp(st.dd+(d*1.3-st.dd)*.18,0,1);
+ const row={inbox:ib,open,click:ctr,unsub:ur,complaint:cr,list:st.L,eng:st.E,rep:st.rep,msgs:f+flowLoad,opt};
+ const smsOn=lv.sms==="off"?0:W("sms");
+ if(B.type==="sub"||B.type==="app"){
+  const Pr=B.price*(B.type==="app"&&lv.special?1-.1*W("special"):1);
+  const smsCost=smsOn*st.S*.3*(lv.sms==="flows"?1.5:1.5+f*2)*.035;
+  let tc=1,newPaid,trials=0;
+  const react=st.CP*P("retention",{off:0,prechurn:0,winback:.05,both:.05})*(d>0?1.15:1);
+  if(B.type==="sub")newPaid=B.traffic*B.cvr*N(.06)+camp+welcome+aband;
+  else{trials=B.traffic*B.cvr*N(.06)+camp+welcome;tc=clamp(st.tc*P("abandon",{off:1,single:1.22,series:1.55})*P("postp",{off:1,on:1.06})*P("personal",{none:1,name:1,dynamic:1+.08*dataQ})*P("sms",{off:1,flows:1.05,full:1.05})*(1+d*.7)*P("special",{off:1,on:1.06})/(1+.06*(F-1))*N(.05),.03,.6);newPaid=trials*tc}
+  const acqDisc=B.type==="sub"?.15+d*.9+(lv.popup==="discount"?.1:0):.1+d*.8;
+  st.dsc=clamp((st.dsc*st.S+newPaid*acqDisc+react*.8)/(st.S+newPaid+react),0,1);
+  const churn=clamp(st.baseChurn*P("postp",{off:1,on:.9})*P("retention",{off:1,prechurn:.9,winback:.98,both:.87})*P("special",{off:1,on:B.type==="sub"?.88:.86})*(1+st.dsc*.9)*(1+.05*(F-1))*N(.05),.02,.4);
+  const churned=st.S*churn;
+  st.S=st.S+newPaid+react-churned;st.CP=st.CP*.97+churned-react;
+  const skip=B.type==="sub"?P("special",{off:0,on:.06}):0;
+  const discCost=(B.type==="sub"?(camp+welcome*(lv.popup==="discount"?1:0))*Pr*d+(lv.abandon==="series"?aband*Pr*.1:0):newPaid*Pr*d)+react*Pr*Math.max(d,.2);
+  const revenue=st.S*Pr*(1-skip)-discCost;
+  Object.assign(row,{customers:st.S,churn,newPaid,trials,tc,revenue,margin:revenue*B.gm-smsCost,ltv:Pr*(1-skip)*B.gm/churn,emailRev:B.type==="sub"?(camp+welcome+aband+react)*Pr:((camp+welcome)*tc+react)*Pr,dsc:st.dsc,smsCost});
+ } else {
+  const smsCost=smsOn*(st.O+st.P)*.25*(lv.sms==="flows"?1:1+f*1.5)*.035;
+  const rp=clamp(st.repBase*P("postp",{off:1,on:1.3})*P("special",{off:1,on:1.25})*P("retention",{off:1,prechurn:1.18,winback:1.08,both:1.25})*P("personal",{none:1,name:1,dynamic:1+.1*dataQ})*(1+d*.6)*(d<.05?1-st.dd*.25:1)*N(.05),.005,.3);
+  const lapse=.05*P("retention",{off:1,prechurn:.9,winback:.85,both:.8});
+  const organic=B.traffic*B.cvr*(1-st.ga*.15)*N(.05);
+  const newCust=organic+welcome+aband+camp*.45;
+  const fromCamp=camp*.55,shareO=st.O/(st.O+st.P);
+  const oneToRep=st.O*rp+fromCamp*shareO;
+  const repOrders=st.P*rp*1.7+oneToRep+fromCamp*(1-shareO);
+  st.O=Math.max(0,st.O+newCust-oneToRep-st.O*lapse);st.P=st.P+oneToRep-st.P*lapse;
+  const orders=newCust+repOrders;
+  const disc=orders*.08+(d>0?camp:0)+(lv.abandon==="series"?aband:0)+(lv.popup==="discount"?welcome:0)+(organic+st.P*rp*1.7)*st.dd*.5;
+  const fullPrice=clamp(1-disc/orders,0,1),dv=disc*B.aov*Math.max(d,.1);
+  const loyalty=lv.special?repOrders*B.aov*.05*W("special"):0;
+  const revenue=orders*B.aov-dv;
+  Object.assign(row,{customers:st.O+st.P,repeat:st.P/(st.O+st.P),fullPrice,orders,revenue,margin:orders*B.aov*B.gm-dv-smsCost-loyalty,emailRev:(camp+welcome+aband)*B.aov*(1-d*.5),smsCost,ga:st.ga});
+ }
+ return row;
+}
+function simulate(bizId,startOver,startLv,planLv,months,seed,world){
+ const B0=BIZ[bizId],B=world?{...B0,traffic:B0.traffic*world.mk,carts:B0.carts*world.mk}:B0,st={...B.start,...(startOver||{})},R=rng(seed),rows=[],u=world?world.u:null;
+ const built=builtSet(startLv,planLv,B);
+ rows.push({m:0,...step(B,st,startLv,R,{start:startLv,m:0,built:new Set(),u})});
+ for(let m=1;m<=months;m++)rows.push({m,...step(B,st,planLv,R,{start:startLv,m,built,u})});
+ return rows;
+}
+/* Outcome ranges: re-run the plan in WORLDS versions of the business where each change works
+   between 60% and 140% of its usual effect and traffic is up to 10% higher or lower. */
+const WORLDS=60;
+function makeWorld(i,seed){const R=rng(seed*7919+i*104729+1);R();R();const u={};for(const k of Object.keys(DEFAULT_LV))u[k]=.6+R()*.8;return {mk:.9+R()*.2,u,seed:seed+1000+i*37}}
+function quantile(a,q){const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*q,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)}
+function outcomeRange(bizId,start,startLv,lv,months,seed,M,keys){
+ const sims=[];let beatRev=0,beatMar=0,pass=0;
+ for(let i=0;i<WORLDS;i++){const w=makeWorld(i,seed),p=simulate(bizId,start,startLv,lv,months,w.seed,w),b=simulate(bizId,start,startLv,startLv,months,w.seed,w);sims.push(p);
+  if(p.at(-1).revenue>b.at(-1).revenue)beatRev++;if(p.at(-1).margin>b.at(-1).margin)beatMar++;
+  if(M&&M.check(p,lv).ok&&M.cons.every(c=>c[1](p,lv)))pass++}
+ const band={};for(const k of keys)band[k]=sims[0].map((_,m)=>{const v=sims.map(s=>s[m][k]);return [quantile(v,.1),quantile(v,.9)]});
+ return {n:WORLDS,band,beatRev,beatMar,pass:M?pass:null};
+}
+/* ===================== END MODEL ===================== */
+
+const LEVERS=[
+ {k:"freq",g:"Campaigns",label:"Campaign emails per week",type:"range",min:.5,max:7,step:.5,fmt:v=>v+"/wk",help:"Promotional sends per subscriber per week. More sends, more revenue, until fatigue sets in."},
+ {k:"discount",g:"Campaigns",label:b=>b.type==="app"?"First-month discount":"Typical campaign discount",type:"range",min:0,max:40,step:5,fmt:v=>v+"%",help:"Lifts conversion now. Over time it trains people to wait for a deal and attracts bargain hunters."},
+ {k:"content",g:"Campaigns",label:"Value content in the mix",type:"range",min:0,max:100,step:10,fmt:v=>v+"%",help:"Share of campaigns that teach or help (guides, stories, tips) rather than sell. Each extra 20% takes a day of content work."},
+ {k:"personal",g:"Campaigns",label:"Personalisation",opts:[["none","None"],["name","First name"],["dynamic","Product recs"]],help:"Product recs need behaviour data. Without behaviour segmentation they work about half as well."},
+ {k:"segment",g:"Targeting",label:"Segmentation",opts:[["none","Send to all"],["engagement","By engagement"],["behaviour","By behaviour (RFM)"]],help:"Who gets which campaigns. Targeting lifts relevance and lets you send more to the people who want it."},
+ {k:"sunset",g:"List health",label:"Sunset unengaged",opts:[["off","Off"],["180","180 days"],["90","90 days"]],help:"Stop mailing people who haven't opened or clicked in this long."},
+ {k:"doi",g:"List health",label:"Double opt-in",type:"bool",help:"Fewer sign-ups, but cleaner ones."},
+ {k:"popup",g:"List health",label:"Sign-up pop-up",opts:b=>[["none","None"],["discount","10% off"],["quiz",b.type==="app"?"Pain quiz":"Product quiz"]],help:"The offer that captures emails on the site."},
+ {k:"welcome",g:"Automations",label:"Welcome flow",opts:[["off","Off"],["basic","1 email"],["series","5-email series"]],help:"What new subscribers get in their first weeks. Every flow email adds to how many emails people get each week."},
+ {k:"abandon",g:"Automations",label:b=>b.type==="app"?"Trial onboarding":"Abandoned checkout",opts:b=>b.type==="app"?[["off","Off"],["single","3-email sequence"],["series","Behaviour-triggered"]]:[["off","Off"],["single","1 email"],["series","3 emails + 10% offer"]],help:b=>b.type==="app"?"Messages during the 7-day trial that get people to their first workout.":"Reminders to people who left items in their basket. The offer version recovers more, but people learn to abandon on purpose to get the code."},
+ {k:"postp",g:"Automations",label:b=>({sub:"Post-purchase education",ecom:"Post-purchase flow",app:"Habit-building nudges"})[b.type],type:"bool",help:b=>({sub:"How-to-take-it guidance and what to expect in the first 90 days.",ecom:"Care tips, reviews ask and a next-product suggestion.",app:"Weekly progress and streak messages for new members."})[b.type]},
+ {k:"retention",g:"Automations",label:b=>b.type==="ecom"?"Repeat purchase":"Churn prevention",opts:b=>[["off","Off"],["prechurn",({sub:"Pre-renewal check-in",ecom:"Replenishment reminders",app:"Low-usage alerts"})[b.type]],["winback","Win-back + offer"],["both","Both"]],help:"Catch people before they leave, or bring them back after."},
+ {k:"sms",g:"Channels",label:"SMS",opts:[["off","Off"],["flows","Flows only"],["full","Flows + campaigns"]],help:"Costs about 3.5p a message. Strong for abandon and reminders."},
+ {k:"special",g:"Offer",label:b=>({sub:"Skip or pause option",ecom:"Loyalty points",app:"Annual plan offer"})[b.type],type:"bool",help:b=>({sub:"Let subscribers skip a month instead of cancelling. Fewer cancellations, but skipped months are not billed.",ecom:"Points on every order, redeemable on the next. Costs about 5% of repeat-order revenue.",app:"Push a discounted annual plan. Locks people in, lower price per month."})[b.type]}
+];
+const val=(x,b)=>typeof x==="function"?x(b):x;
+function lvText(k,v,b){const L=LEVERS.find(l=>l.k===k);if(L.type==="range")return L.fmt(v);if(L.type==="bool")return v?"On":"Off";const o=val(L.opts,b).find(x=>x[0]===v);return o?o[1]:v}
+
+const MISSIONS=[
+ {id:"r1",biz:"rooted",title:"Plug the leaky bucket",brief:"Rooted loses more than 11% of its subscribers every month. Acquisition is healthy but the base barely grows, and the founder wants the leak fixed before the next funding round. The previous team leaned on discounts to win people back.",start:{baseChurn:.105,dsc:.32},lv:{freq:3,discount:20,content:30,personal:"name",segment:"none",sunset:"off",doi:false,popup:"discount",welcome:"basic",abandon:"single",postp:false,retention:"off",sms:"off",special:false},months:6,
+  goal:"Get monthly churn to 10% or lower by month 6",check:(p)=>({ok:p.at(-1).churn<=.1,val:"Churn in month 6: "+pct(p.at(-1).churn)}),cons:[["Keep the typical campaign discount at 15% or less",(p,lv)=>lv.discount<=15]]},
+ {id:"r2",biz:"rooted",title:"Spam folder SOS",brief:"The last CRM manager mailed the whole list six times a week. Gmail has started filtering Rooted's emails, opens have collapsed and email revenue is sliding. You have four months to get back into the inbox without the revenue falling off a cliff.",start:{rep:57,E:.2},lv:{freq:6,discount:15,content:20,personal:"name",segment:"none",sunset:"off",doi:false,popup:"discount",welcome:"basic",abandon:"single",postp:true,retention:"prechurn",sms:"off",special:false},months:4,
+  goal:"Inbox placement of 88% or more by month 4",check:(p)=>({ok:p.at(-1).inbox>=.88,val:"Inbox placement in month 4: "+pct(p.at(-1).inbox)}),cons:[["Email revenue in month 4 at least 80% of where it started",p=>p.at(-1).emailRev>=.8*p[0].emailRev]]},
+ {id:"r3",biz:"rooted",title:"Grow MRR by 20%",brief:"The board has set a target: monthly recurring revenue up 20% in six months. Paid acquisition budgets are frozen, so the growth has to come from the list, the flows and keeping the people you already have.",start:{},lv:{...DEFAULT_LV},months:6,
+  goal:"Monthly revenue up 20% on month 0 by month 6",check:p=>({ok:p.at(-1).revenue>=1.2*p[0].revenue,val:"Revenue change: "+chg(p.at(-1).revenue,p[0].revenue)}),cons:[["Spam complaints stay at or below 0.1% every month",p=>p.slice(1).every(r=>r.complaint<=.001)],["Monthly margin doesn't fall below month 0",p=>p.at(-1).margin>=p[0].margin]]},
+ {id:"s1",biz:"stride",title:"One and done",brief:"72% of Stride's customers have only ever ordered once. Paid acquisition is getting more expensive, so the business needs more second and third orders from the people it already has.",start:{repBase:.018},lv:{freq:3,discount:15,content:30,personal:"name",segment:"none",sunset:"off",doi:false,popup:"discount",welcome:"basic",abandon:"single",postp:false,retention:"off",sms:"off",special:false},months:6,
+  goal:"Repeat customer rate of 35% or more by month 6",check:p=>({ok:p.at(-1).repeat>=.35,val:"Repeat rate in month 6: "+pct(p.at(-1).repeat)}),cons:[["Monthly margin doesn't fall below month 0",p=>p.at(-1).margin>=p[0].margin]]},
+ {id:"s2",biz:"stride",title:"Discount addicts",brief:"Stride has run a sale almost every fortnight for a year. Customers now wait for a code, and only about half of orders are at full price. The finance director wants margin back without revenue collapsing.",start:{dd:.65},lv:{freq:4,discount:30,content:20,personal:"name",segment:"none",sunset:"180",doi:false,popup:"discount",welcome:"basic",abandon:"series",postp:false,retention:"winback",sms:"full",special:false},months:6,
+  goal:"Full-price share of orders at 65% or more by month 6",check:p=>({ok:p.at(-1).fullPrice>=.65,val:"Full-price share in month 6: "+pct(p.at(-1).fullPrice)}),cons:[["Revenue in month 6 at least 90% of month 0",p=>p.at(-1).revenue>=.9*p[0].revenue]]},
+ {id:"s3",biz:"stride",title:"Wake the quiet list",brief:"Stride has 90,000 email subscribers but most of them haven't opened anything in months. The list looks big on paper and earns very little. Make the email channel pull its weight.",start:{L:90000,E:.16,rep:74},lv:{freq:2,discount:10,content:40,personal:"none",segment:"none",sunset:"off",doi:false,popup:"discount",welcome:"off",abandon:"single",postp:false,retention:"off",sms:"off",special:false},months:6,
+  goal:"Email revenue up 50% on month 0 by month 6",check:p=>({ok:p.at(-1).emailRev>=1.5*p[0].emailRev,val:"Email revenue change: "+chg(p.at(-1).emailRev,p[0].emailRev)}),cons:[["Spam complaints stay at or below 0.1% every month",p=>p.slice(1).every(r=>r.complaint<=.001)],["Monthly margin doesn't fall below month 0",p=>p.at(-1).margin>=p[0].margin]]},
+ {id:"k1",biz:"kinetic",title:"Trial to paid",brief:"Only about 1 in 6 people who start Kinetic's free trial go on to pay. Most never finish their first workout. The product team says the app is fine and it's an onboarding problem. You have three months.",start:{tc:.16},lv:{freq:1.5,discount:0,content:60,personal:"name",segment:"none",sunset:"off",doi:false,popup:"quiz",welcome:"basic",abandon:"off",postp:false,retention:"off",sms:"off",special:false},months:3,
+  goal:"Trial-to-paid conversion of 28% or more by month 3",check:p=>({ok:p.at(-1).tc>=.28,val:"Trial conversion in month 3: "+pct(p.at(-1).tc)}),cons:[["First-month discount of 20% or less",(p,lv)=>lv.discount<=20]]},
+ {id:"k2",biz:"kinetic",title:"The month-two cliff",brief:"Members love Kinetic for a few weeks, then drift away. Monthly churn is around 11%, most of it in the second and third month. Keep more of them and grow the paid base.",start:{baseChurn:.11},lv:{freq:2,discount:0,content:60,personal:"name",segment:"none",sunset:"off",doi:false,popup:"quiz",welcome:"basic",abandon:"single",postp:false,retention:"off",sms:"off",special:false},months:6,
+  goal:"Churn of 9% or lower by month 6",check:p=>({ok:p.at(-1).churn<=.09,val:"Churn in month 6: "+pct(p.at(-1).churn)}),cons:[["Paid members up at least 10% on month 0",p=>p.at(-1).customers>=1.1*p[0].customers]]}
+];
+
+MISSIONS.forEach(m=>{m.budget=m.budget||12});
+/* ===================== FORMAT ===================== */
+const nf=new Intl.NumberFormat("en-GB");
+const gbp=x=>"£"+nf.format(Math.round(x));
+const pct=(x,dp=1)=>(x*100).toFixed(dp)+"%";
+const num=x=>nf.format(Math.round(x));
+const chg=(a,b)=>(a>=b?"+":"")+((a/b-1)*100).toFixed(1)+"%";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const METRICS={
+ revenue:{l:"Monthly revenue",f:gbp,up:true},
+ margin:{l:"Monthly margin",f:gbp,up:true},
+ emailRev:{l:"Email-driven revenue",f:gbp,up:true},
+ customers:{l:b=>({sub:"Active subscribers",ecom:"Customers (12 months)",app:"Paid members"})[b.type],f:num,up:true},
+ churn:{l:"Monthly churn",f:x=>pct(x),up:false},
+ ltv:{l:"Customer lifetime value",f:gbp,up:true},
+ repeat:{l:"Repeat customer rate",f:x=>pct(x),up:true},
+ fullPrice:{l:"Full-price orders",f:x=>pct(x,0),up:true},
+ tc:{l:"Trial to paid",f:x=>pct(x),up:true},
+ inbox:{l:"Inbox placement",f:x=>pct(x),up:true},
+ open:{l:"Open rate",f:x=>pct(x),up:true},
+ click:{l:"Click rate",f:x=>pct(x,2),up:true},
+ unsub:{l:"Unsubscribes per send",f:x=>pct(x,2),up:false},
+ complaint:{l:"Spam complaints per send",f:x=>pct(x,3),up:false},
+ list:{l:"Email list",f:num,up:true},
+ eng:{l:"Engaged subscribers",f:x=>pct(x,0),up:true},
+ msgs:{l:"Emails per person per week",f:x=>x.toFixed(1),up:false}
+};
+const TILE_KEYS={sub:["revenue","customers","churn","ltv","emailRev","margin","inbox","complaint"],ecom:["revenue","repeat","fullPrice","margin","emailRev","customers","inbox","complaint"],app:["revenue","customers","tc","churn","emailRev","margin","inbox","complaint"]};
+const CHART_KEYS={sub:["revenue","churn","customers","emailRev","inbox","complaint"],ecom:["revenue","repeat","fullPrice","margin","inbox","complaint"],app:["revenue","tc","churn","customers","inbox","complaint"]};
+const mLabel=(k,b)=>val(METRICS[k].l,b);
+
+/* ===================== STATE ===================== */
+let RUNS=[],DB=null,SAMPLE=null,cur=null;
+const LKEY="crm-lab-runs-v1";
+try{RUNS=JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){RUNS=[]}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(RUNS.slice(0,40)))}catch(e){}}
+async function saveRun(run){
+ const i=RUNS.findIndex(r=>r.id===run.id);if(i>=0)RUNS[i]=run;else RUNS.unshift(run);RUNS.sort((a,b)=>b.d-a.d);saveLocal();
+ if(DB){try{await DB.collection("runs").doc(run.id).set(JSON.parse(JSON.stringify(run)))}catch(e){}}
+}
+async function initCaps(){
+ if(!window.claude||!window.claude.use){note();return}
+ try{
+  const db=await window.claude.use("db");
+  if(db){DB=db;const snap=await Promise.race([db.collection("runs").orderBy("d","desc").limit(60).get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);
+   const remote=snap.docs.map(d=>{const x=d.data();return x?JSON.parse(JSON.stringify(x)):null}).filter(Boolean);const ids=new Set(remote.map(r=>r.id));
+   for(const r of RUNS)if(!ids.has(r.id)){remote.push(r);try{db.collection("runs").doc(r.id).set(JSON.parse(JSON.stringify(r)))}catch(e){}}
+   RUNS=remote.sort((a,b)=>b.d-a.d);saveLocal();if(view==="home")renderHome();if(view==="hist")renderHist();if(view==="life"&&LV.run){const fr=RUNS.find(x=>x.id===LV.run.id);if(fr&&fr!==LV.run&&(fr.week??0)>(LV.run.week??0)){LV.run=fr;renderLife()}}}
+ }catch(e){}
+ try{SAMPLE=await window.claude.use("sample")}catch(e){SAMPLE=null}
+ note();
+}
+function note(){$("syncNote").textContent=DB?"Runs and coaching sessions save to your Claude account.":"Runs save in this browser."}
+
+/* ===================== VIEWS ===================== */
+const $=id=>document.getElementById(id);
+let view="home";
+function show(v){view=v;for(const s of ["home","brief","panel","results","coach","hist","life"])$("v-"+s).hidden=s!==v;window.scrollTo(0,0)}
+function missionStatus(id){const rs=RUNS.filter(r=>r.mission===id);if(rs.some(r=>r.ok))return ["done","Complete"];if(rs.length)return ["tried",rs.length+" tries"];return ["new","Not started"]}
+function renderHome(){
+ if(typeof renderLifeHome==="function")renderLifeHome();
+ $("bizList").innerHTML=Object.values(BIZ).map(b=>{
+  const r0=simulate(b.id,{},DEFAULT_LV,DEFAULT_LV,0,1)[0];
+  const snap=b.type==="sub"?[["Subscribers",num(r0.customers)],["Churn",pct(r0.churn)],["MRR",gbp(r0.revenue)]]:b.type==="ecom"?[["Customers",num(r0.customers)],["Repeat rate",pct(r0.repeat)],["Revenue",gbp(r0.revenue)]]:[["Members",num(r0.customers)],["Trial to paid",pct(r0.tc)],["MRR",gbp(r0.revenue)]];
+  return `<div class="card biz"><div><span class="tag">${b.tag}</span></div><div><h2>${b.name}</h2><p class="muted">${b.line}</p></div><div class="snap">${snap.map(s=>`<div><b>${s[1]}</b><span>${s[0]}</span></div>`).join("")}</div>
+  <div class="mlist">${MISSIONS.filter(m=>m.biz===b.id).map(m=>{const s=missionStatus(m.id);return `<button class="mrow" data-ms="${m.id}"><span><b>${m.title}</b><br><span class="muted" style="font-size:13px">${esc(m.goal)}</span></span><span class="pill ${s[0]}">${s[1]}</span></button>`}).join("")}
+  <button class="mrow" data-sb="${b.id}"><span><b>Sandbox</b><br><span class="muted" style="font-size:13px">No goal. Change anything, run 6 or 12 months.</span></span><span class="pill new">Free play</span></button></div></div>`}).join("");
+}
+$("bizList").addEventListener("click",e=>{const m=e.target.closest("[data-ms]"),s=e.target.closest("[data-sb]");if(m)openBrief(MISSIONS.find(x=>x.id===m.dataset.ms));if(s)openSandbox(s.dataset.sb)});
+$("goHist").onclick=()=>{renderHist();show("hist")};
+
+function openBrief(M){
+ const B=BIZ[M.biz];cur={mission:M,biz:B,startLv:{...M.lv},lv:{...M.lv},months:M.months,start:M.start,budget:M.budget};
+ const r0=simulate(B.id,M.start,M.lv,M.lv,0,7)[0];
+ const att=RUNS.filter(r=>r.mission===M.id);
+ $("v-brief").innerHTML=`<div class="top"><div><div class="eyebrow">${B.name} · ${B.tag} · Mission</div><h1>${M.title}</h1></div><button class="btn" data-back>← All missions</button></div>
+ <div class="brief"><div class="card" style="display:flex;flex-direction:column;gap:12px"><h3>The situation</h3><p>${esc(M.brief)}</p><p class="muted">${esc(B.about)}</p>
+  <div class="goal"><b>Goal</b><span>${esc(M.goal)}</span><b style="margin-top:4px">Constraints</b><ul style="margin:0">${M.cons.map(c=>`<li>${esc(c[0])}</li>`).join("")}<li>You have ${M.months} months and ${M.budget} days of team time to build things.</li></ul></div>
+  ${att.length?`<p class="muted" style="font-size:13px">You've tried this ${att.length} time${att.length>1?"s":""}${att.some(a=>a.ok)?", and completed it":""}.</p>`:""}</div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Last month's numbers</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">${TILE_KEYS[B.type].map(k=>`<div class="tile"><span class="l">${mLabel(k,B)}</span><span class="v" style="font-size:18px">${METRICS[k].f(r0[k])}</span></div>`).join("")}</div>
+  <p class="muted" style="font-size:13px">Also: list ${num(r0.list)}, ${pct(r0.eng,0)} engaged, open rate ${pct(r0.open)}, unsubscribes ${pct(r0.unsub,2)} per send.</p></div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>What's currently switched on</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${LEVERS.map(L=>`<span class="pill new" style="font-size:12px">${esc(val(L.label,B))}: ${esc(lvText(L.k,M.lv[L.k],B))}</span>`).join("")}</div></div>
+ <div><button class="btn primary" id="toPanel">Open the control panel →</button></div>`;
+ $("v-brief").querySelector("[data-back]").onclick=()=>{renderHome();show("home")};
+ $("toPanel").onclick=()=>{renderPanel();show("panel")};
+ show("brief");
+}
+function openSandbox(bid){const B=BIZ[bid];cur={mission:null,biz:B,startLv:{...DEFAULT_LV},lv:{...DEFAULT_LV},months:6,start:{},budget:15};renderPanel();show("panel")}
+
+function renderPanel(){
+ const {biz:B,mission:M}=cur;const groups=[...new Set(LEVERS.map(l=>l.g))];
+ $("v-panel").innerHTML=`<div class="top"><div><div class="eyebrow">${B.name} · ${M?"Mission: "+esc(M.title):"Sandbox"}</div><h1>Control panel</h1></div><button class="btn" data-back>← Back</button></div>
+ ${M?`<div class="goal"><b>${esc(M.goal)}</b><span class="muted">${M.cons.map(c=>esc(c[0])).join(" · ")} · ${M.months} months · ${M.budget} build days</span></div>`:""}<p class="muted" style="font-size:13.5px;max-width:80ch">Building things takes team time: each option shows its cost in days. Anything already running is free. New builds ramp up, giving about a third of their effect in month 1 and three quarters in month 2.</p>
+ <div class="panelgrid"><div class="card">${groups.map(g=>`<div class="lgroup"><h3>${g}</h3>${LEVERS.filter(l=>l.g===g).map(L=>leverHTML(L,B)).join("")}</div>`).join("")}</div>
+ <div class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><div id="budgetBox"></div><h3>Your changes</h3><div class="chg" id="chgList"></div>
+ ${M?"":`<div><div class="eyebrow" style="margin-bottom:4px">Run for</div><div class="seg" id="monthsSeg">${[3,6,12].map(n=>`<button data-mo="${n}" class="${cur.months===n?"on":""}">${n} months</button>`).join("")}</div></div>`}
+ <button class="btn primary" id="runBtn">Run ${cur.months} months →</button><button class="linkbtn" id="resetLv">Reset to starting setup</button></div></div></div>`;
+ $("v-panel").querySelector("[data-back]").onclick=()=>{if(M)openBrief(M);else{renderHome();show("home")}};
+ const P=$("v-panel");
+ P.addEventListener("input",e=>{const t=e.target;if(t.dataset.k){cur.lv[t.dataset.k]=Number(t.value);t.nextElementSibling.textContent=LEVERS.find(l=>l.k===t.dataset.k).fmt(Number(t.value));refreshChanges()}});
+ P.addEventListener("click",e=>{const o=e.target.closest("[data-opt]");if(o){const [k,v]=o.dataset.opt.split("|");const L=LEVERS.find(l=>l.k===k);cur.lv[k]=L.type==="bool"?v==="1":v;o.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===o));refreshChanges()}
+  const mo=e.target.closest("[data-mo]");if(mo){cur.months=+mo.dataset.mo;$("monthsSeg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===mo));$("runBtn").textContent=`Run ${cur.months} months →`}});
+ $("runBtn").onclick=runSim;
+ $("resetLv").onclick=()=>{cur.lv={...cur.startLv};renderPanel()};
+ refreshChanges();
+}
+function leverHTML(L,B){
+ const v=cur.lv[L.k],sv=cur.startLv[L.k];
+ let ctl;
+ if(L.type==="range")ctl=`<div class="rng"><input type="range" id="lv-${L.k}" data-k="${L.k}" min="${L.min}" max="${L.max}" step="${L.step}" value="${v}" aria-label="${esc(val(L.label,B))}"><output>${L.fmt(v)}</output></div>`;
+ else{const opts=L.type==="bool"?[["1","On"],["0","Off"]]:val(L.opts,B);const cv=L.type==="bool"?(v?"1":"0"):v;ctl=`<div class="seg">${opts.map(o=>{const ov=L.type==="bool"?o[0]==="1":o[0],c=leverCost(L.k,sv,ov,B);return `<button data-opt="${L.k}|${o[0]}" class="${o[0]===cv?"on":""}">${esc(o[1])}${c?`<small style="opacity:.7"> · ${c}d</small>`:""}</button>`}).join("")}</div>`}
+ return `<div class="lever${v!==sv?" changed":""}" id="row-${L.k}"><div><div class="nm">${esc(val(L.label,B))}<small>start: ${esc(lvText(L.k,sv,B))}</small></div><div class="hp">${esc(val(L.help,B))}</div></div>${ctl}</div>`;
+}
+function changedList(){return LEVERS.filter(L=>cur.lv[L.k]!==cur.startLv[L.k]).map(L=>({k:L.k,label:val(L.label,cur.biz),from:lvText(L.k,cur.startLv[L.k],cur.biz),to:lvText(L.k,cur.lv[L.k],cur.biz)}))}
+function refreshChanges(){
+ const c=changedList();
+ LEVERS.forEach(L=>{const r=$("row-"+L.k);if(r)r.classList.toggle("changed",cur.lv[L.k]!==cur.startLv[L.k])});
+ const used=budgetUsed(cur.startLv,cur.lv,cur.biz),cap=cur.noLimit?Infinity:cur.budget,over=used>cap;
+ $("budgetBox").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>Team time</h3><span style="font-family:var(--mono);font-size:13px;color:${over?"var(--bad)":"var(--muted)"}">${used} of ${cur.noLimit?"unlimited":cap} days</span></div><div style="height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:6px"><div style="height:100%;width:${cur.noLimit?Math.min(100,used*4):Math.min(100,used/cap*100)}%;background:${over?"var(--bad)":"var(--accent)"}"></div></div>${over?`<p style="color:var(--bad);font-size:13px;margin-top:6px">Over budget by ${used-cap} days. Drop something to run.</p>`:""}${cur.mission?"":`<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="noLimit" ${cur.noLimit?"checked":""}> No budget limit</label>`}`;
+ const nl=$("noLimit");if(nl)nl.onchange=e=>{cur.noLimit=e.target.checked;refreshChanges()};
+ const rb=$("runBtn");if(rb)rb.disabled=over;
+ $("chgList").innerHTML=c.length?c.map(x=>{const cc=leverCost(x.k,cur.startLv[x.k],cur.lv[x.k],cur.biz);return `<div><span>${esc(x.label)}${cc?` <span class="muted">(${cc}d)</span>`:""}</span><b>${esc(x.from)} → ${esc(x.to)}</b></div>`}).join(""):`<span class="muted">No changes yet. Running now shows what happens if you leave everything as it is.</span>`;
+}
+
+function runSim(){
+ const {biz:B,mission:M}=cur,seed=M?M.id.charCodeAt(0)*97+M.id.charCodeAt(1):B.id.length*131;
+ const plan=simulate(B.id,cur.start,cur.startLv,cur.lv,cur.months,seed);
+ const base=simulate(B.id,cur.start,cur.startLv,cur.startLv,cur.months,seed);
+ let ok=null,goalVal="",cons=[];
+ if(M){const g=M.check(plan,cur.lv);cons=M.cons.map(c=>({t:c[0],ok:c[1](plan,cur.lv)}));ok=g.ok&&cons.every(c=>c.ok);goalVal=g.val}
+ if(!cur.noLimit&&budgetUsed(cur.startLv,cur.lv,B)>cur.budget)return;
+ const run={budget:cur.noLimit?null:cur.budget,used:budgetUsed(cur.startLv,cur.lv,B),id:"r"+Date.now(),d:Date.now(),biz:B.id,mission:M?M.id:null,months:cur.months,startLv:{...cur.startLv},lv:{...cur.lv},start:cur.start||{},ok,goalVal,cons,plan,base,events:events(plan,base,B,builtSet(cur.startLv,cur.lv,B)),chat:[],stage:0};
+ run.range=outcomeRange(B.id,cur.start,cur.startLv,cur.lv,cur.months,seed,M,[...new Set([...TILE_KEYS[B.type],...CHART_KEYS[B.type]])]);
+ cur.run=run;saveRun(run);renderResults(run);show("results");
+}
+function events(p,b,B,built){
+ const ev=[];
+ if(built&&built.size)ev.push(["warn",1,`${built.size} new build${built.size>1?"s are":" is"} still ramping up: about a third of the full effect this month, three quarters next month.`]);
+ if(p[1]&&p[1].msgs>p[1].opt+.5)ev.push(["warn",1,`Once flows are counted, people get about ${p[1].msgs.toFixed(1)} emails a week. That's more than your targeting supports, so fatigue sets in.`]);
+ if(B.type==="ecom"&&p.at(-1).ga>.12)ev.push(["warn",p.length-1,"Customers are learning to leave items in their basket to get the abandoned-checkout code."]);
+ for(let i=1;i<p.length;i++){const r=p[i],q=p[i-1];
+  if(r.complaint>.003)ev.push(["bad",i,`Spam complaints hit ${pct(r.complaint,2)} per send. Above 0.3%, Gmail and Yahoo start filtering you to spam.`]);
+  else if(r.complaint>.001&&q.complaint<=.001)ev.push(["warn",i,`Spam complaints rose above 0.1% per send (${pct(r.complaint,2)}). That's the level mailbox providers want you under.`]);
+  if(r.inbox-q.inbox<-.04)ev.push(["bad",i,`Inbox placement fell to ${pct(r.inbox)}. More of your sends are landing in spam.`]);
+  if(r.unsub>.005&&q.unsub<=.005)ev.push(["warn",i,`Unsubscribes passed 0.5% per send (${pct(r.unsub,2)}). Subscribers are tiring of the volume or the message.`]);
+  if(B.type==="ecom"&&q.fullPrice-r.fullPrice>.05)ev.push(["warn",i,`Full-price orders dropped to ${pct(r.fullPrice,0)}. Customers are learning to wait for a code.`]);
+ }
+ const L=p.at(-1),F=p[0],bl=b.at(-1);
+ if(L.inbox-F.inbox>=.05)ev.push(["good",p.length-1,`Inbox placement recovered from ${pct(F.inbox)} to ${pct(L.inbox)}.`]);
+ if(L.list<F.list*.9)ev.push(["warn",p.length-1,`The email list shrank ${chg(L.list,F.list)} to ${num(L.list)}.`]);
+ if(L.eng-F.eng>=.05)ev.push(["good",p.length-1,`Engaged share of the list rose from ${pct(F.eng,0)} to ${pct(L.eng,0)}.`]);
+ if(L.churn!=null&&bl.churn-L.churn>=.01)ev.push(["good",p.length-1,`Churn finished ${((bl.churn-L.churn)*100).toFixed(1)} points lower than if nothing had changed.`]);
+ if(L.margin<bl.margin*.95)ev.push(["warn",p.length-1,`Margin finished ${chg(L.margin,bl.margin)} against doing nothing. Check what the extra revenue is costing.`]);
+ if(L.revenue>bl.revenue*1.05)ev.push(["good",p.length-1,`Revenue finished ${chg(L.revenue,bl.revenue)} ahead of doing nothing.`]);
+ const seen=new Set();return ev.filter(e=>{const k=e[0]+e[2].slice(0,30);if(seen.has(k))return false;seen.add(k);return true}).slice(0,10);
+}
+
+function renderResults(run){
+ const B=BIZ[run.biz],M=MISSIONS.find(m=>m.id===run.mission),p=run.plan,b=run.base,L=p.at(-1),F=p[0],BL=b.at(-1);
+ const ch=LEVERS.filter(x=>run.lv[x.k]!==run.startLv[x.k]);
+ const tile=k=>{const m=METRICS[k],dlt=L[k]-F[k],good=m.up?dlt>0:dlt<0,flat=Math.abs(dlt)<Math.abs(F[k])*.005;
+  const dtxt=["revenue","margin","emailRev","customers","list","ltv"].includes(k)?chg(L[k],F[k]):((dlt>=0?"+":"")+(dlt*100).toFixed(k==="complaint"?3:k==="click"||k==="unsub"?2:1)+" pts");
+  return `<div class="tile"><span class="l">${mLabel(k,B)}</span><span class="v">${m.f(L[k])}</span><span class="d ${flat?"flat":good?"up":"down"}">${dtxt} vs month 0</span>${run.range&&run.range.band[k]?`<span class="rg">Likely ${m.f(run.range.band[k].at(-1)[0])} to ${m.f(run.range.band[k].at(-1)[1])}</span>`:""}<span class="nc">No change: ${m.f(BL[k])}</span></div>`};
+ const R=run.range,odds=R&&R.pass!=null?R.pass/R.n:null;
+ $("v-results").innerHTML=`<div class="top"><div><div class="eyebrow">${B.name} · ${M?"Mission: "+esc(M.title):"Sandbox"} · ${run.months} months</div><h1>Results</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="adjBtn">Adjust and re-run</button><button class="btn" data-home>All missions</button></div></div>
+ ${M?`<div class="banner ${run.ok?"ok":"no"}"><div><div class="big">${run.ok?"Mission complete":"Not there yet"}</div><div>${esc(run.goalVal)} · goal: ${esc(M.goal.toLowerCase())}</div><div style="font-size:13px;margin-top:4px">${run.cons.map(c=>`${c.ok?"✓":"✗"} ${esc(c.t)}`).join(" · ")}</div>${odds!=null?`<div style="font-size:13px;margin-top:6px"><b>Odds: hits the goal in ${R.pass} of ${R.n} possible outcomes (${Math.round(odds*100)}%).</b> ${run.ok?(odds<.5?"You passed in the expected case, but this plan relies on things going your way.":odds<.8?"A decent plan, with some risk if your changes land weaker than expected.":"A robust plan: it holds up even when your changes work less well than hoped."):(odds>=.3?"Close: it gets there when your changes land well, so a small tweak could tip it.":"")}</div>`:""}</div></div>`:""}
+ <div class="card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>Talk it through with your CRM lead</h3>${SAMPLE?`<button class="btn primary" id="coachBtn">${run.chat.length?"Continue the conversation":"Start the interview →"}</button>`:`<span class="muted" style="font-size:13px">The coach needs this page open in Claude while signed in.</span>`}</div><p class="muted" style="font-size:14px">They'll ask why you made your changes, interview you on your reasoning, and then give you feedback with an interview-ready answer.</p></div>
+ ${R?`<div class="card" style="display:flex;flex-direction:column;gap:6px"><h3>How sure can you be?</h3><p class="muted" style="font-size:14px">No one knows in advance exactly how well a change will land. Your plan was re-run in ${R.n} versions of ${esc(B.name)} where each change works anywhere from 60% to 140% as well as usual, and traffic is up to 10% higher or lower. The big numbers are the expected case. "Likely" is the range for 8 in 10 of those outcomes.</p><p style="font-size:14px">Beat doing nothing on revenue in <b>${R.beatRev} of ${R.n}</b> outcomes, and on margin in <b>${R.beatMar} of ${R.n}</b>.</p></div>`:""}
+ <div><h2 style="margin-bottom:6px">Month ${run.months}</h2><div class="tiles">${TILE_KEYS[B.type].map(tile).join("")}</div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>What you changed</h3><span class="muted" style="font-family:var(--mono);font-size:13px">Team time: ${run.used??"?"} of ${run.budget??"unlimited"} days</span></div>${ch.length?`<div class="chg">${ch.map(x=>`<div><span>${esc(val(x.label,B))}</span><b>${esc(lvText(x.k,run.startLv[x.k],B))} → ${esc(lvText(x.k,run.lv[x.k],B))}</b></div>`).join("")}</div>`:`<p class="muted">Nothing. This run shows the business left as it was.</p>`}</div>
+ <div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>Month by month</h2><div class="legend"><span><i></i>Your plan</span>${R?`<span><i class="band"></i>Likely range</span>`:""}<span><i class="b"></i>If nothing changed</span></div></div>
+ <div class="charts">${CHART_KEYS[B.type].map(k=>`<div class="chart" data-ck="${k}"><h4>${mLabel(k,B)}</h4><div class="cv"></div></div>`).join("")}</div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>What happened</h3><div class="events">${run.events.length?run.events.map(e=>`<div class="ev ${e[0]}"><span class="m">M${e[1]}</span><span class="ic">${e[0]==="good"?"▲":e[0]==="bad"?"▼":"!"}</span><span>${esc(e[2])}</span></div>`).join(""):`<p class="muted">No big swings. The changes moved things gradually.</p>`}</div></div>
+ <details class="card"><summary style="cursor:pointer;font-weight:600">Full data table</summary><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Metric</th>${p.map(r=>`<th>M${r.m}</th>`).join("")}<th>No change M${run.months}</th></tr></thead><tbody>${[...new Set([...TILE_KEYS[B.type],"msgs","open","click","unsub","list","eng"])].map(k=>`<tr><td style="font-family:var(--body)">${mLabel(k,B)}</td>${p.map(r=>`<td>${METRICS[k].f(r[k])}</td>`).join("")}<td>${METRICS[k].f(BL[k])}</td></tr>`).join("")}</tbody></table></div></details>`;
+ $("v-results").querySelectorAll(".chart").forEach(el=>drawChart(el,p,b,el.dataset.ck,R&&R.band[el.dataset.ck]));
+ $("adjBtn").onclick=()=>{cur={mission:M||null,biz:B,startLv:{...run.startLv},lv:{...run.lv},months:run.months,start:run.start,budget:M?M.budget:(run.budget||15),noLimit:!M&&run.budget==null};renderPanel();show("panel")};
+ $("v-results").querySelector("[data-home]").onclick=()=>{renderHome();show("home")};
+ if($("coachBtn"))$("coachBtn").onclick=()=>openCoach(run);
+}
+function drawChart(el,p,b,k,band){
+ const W=320,H=150,ml=48,mr=10,mt=8,mb=22,m=METRICS[k];
+ const vals=[...p.map(r=>r[k]),...b.map(r=>r[k]),...(band?band.flat():[])];let lo=Math.min(...vals),hi=Math.max(...vals);
+ if(hi-lo<Math.abs(hi)*.02){hi+=Math.abs(hi)*.02||1;lo-=Math.abs(lo)*.02||1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;if(lo<0&&Math.min(...vals)>=0)lo=0;
+ const n=p.length-1,x=i=>ml+(W-ml-mr)*i/Math.max(1,n),y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo));
+ let g="";for(let t=0;t<=3;t++){const v=lo+(hi-lo)*t/3;g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${short(k,v)}</text>`}
+ const step=n>6?2:1;for(let i=0;i<=n;i+=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--muted)">M${i}</text>`;
+ const path=rows=>rows.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1)).join(" ");
+ if(band)g+=`<path d="${band.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v[1]).toFixed(1)).join(" ")} ${band.map((v,i)=>"L"+x(i).toFixed(1)+" "+y(v[0]).toFixed(1)).reverse().join(" ")} Z" fill="var(--accent)" opacity=".16" stroke="none"/>`;
+ g+=`<path d="${path(b)}" fill="none" stroke="var(--warm)" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/><path d="${path(p)}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(n)}" cy="${y(p[n][k])}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`;
+ g+=`<line id="hl" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" stroke-width="1" opacity="0"/><rect x="${ml}" y="0" width="${W-ml-mr}" height="${H}" fill="transparent" class="hit"/>`;
+ el.querySelector(".cv").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.l.call?m.l(BIZ[cur.run?cur.run.biz:"rooted"]):m.l)} by month">${g}</svg>`;
+ const svg=el.querySelector("svg"),hl=svg.querySelector("#hl");let tt=null;
+ const move=ev=>{const rc=svg.getBoundingClientRect(),sx=(ev.clientX-rc.left)/rc.width*W,i=clamp(Math.round((sx-ml)/((W-ml-mr)/Math.max(1,n))),0,n);hl.setAttribute("x1",x(i));hl.setAttribute("x2",x(i));hl.setAttribute("opacity",".6");
+  if(!tt){tt=document.createElement("div");tt.className="tt";el.appendChild(tt)}tt.innerHTML=`M${i} · Plan ${m.f(p[i][k])}${band?`<br>Likely ${m.f(band[i][0])} to ${m.f(band[i][1])}`:""}<br>No change ${m.f(b[i][k])}`;const left=(x(i)/W)*rc.width+12;tt.style.left=Math.min(left,el.clientWidth-tt.offsetWidth-6)+"px";tt.style.top="30px"};
+ svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);svg.addEventListener("pointerleave",()=>{hl.setAttribute("opacity","0");if(tt){tt.remove();tt=null}});
+}
+function short(k,v){if(["revenue","margin","emailRev","ltv"].includes(k))return Math.abs(v)>=1000?"£"+(v/1000).toFixed(v>=100000?0:1)+"k":"£"+Math.round(v);if(["customers","list"].includes(k))return v>=1000?(v/1000).toFixed(1)+"k":Math.round(v);if(k==="complaint")return (v*100).toFixed(2)+"%";if(k==="click"||k==="unsub")return (v*100).toFixed(2)+"%";return (v*100).toFixed(k==="fullPrice"||k==="eng"?0:1)+"%"}
+
+/* ===================== COACH ===================== */
+function runSummary(run){
+ const B=BIZ[run.biz],M=MISSIONS.find(m=>m.id===run.mission),p=run.plan,b=run.base,L=p.at(-1),F=p[0],BL=b.at(-1);
+ const ch=LEVERS.filter(x=>run.lv[x.k]!==run.startLv[x.k]).map(x=>`- ${val(x.label,B)}: ${lvText(x.k,run.startLv[x.k],B)} -> ${lvText(x.k,run.lv[x.k],B)}`).join("\n")||"- No changes";
+ const keep=LEVERS.filter(x=>run.lv[x.k]===run.startLv[x.k]).map(x=>`${val(x.label,B)}: ${lvText(x.k,run.lv[x.k],B)}`).join("; ");
+ const keys=[...new Set([...TILE_KEYS[B.type],"open","unsub","list","eng"])];
+ const table=keys.map(k=>`- ${mLabel(k,B)}: month 0 ${METRICS[k].f(F[k])} | month ${run.months} with his plan ${METRICS[k].f(L[k])} | month ${run.months} if nothing changed ${METRICS[k].f(BL[k])}`).join("\n");
+ return `BUSINESS: ${B.name} (${B.tag}). ${B.line}. ${B.about}
+${M?`MISSION: ${M.title}. ${M.brief}\nGOAL: ${M.goal}. CONSTRAINTS: ${M.cons.map(c=>c[0]).join("; ")}. Time: ${run.months} months.\nOUTCOME: ${run.ok?"Mission complete":"Mission not achieved"}. ${run.goalVal}. ${run.cons.map(c=>(c.ok?"Met: ":"Missed: ")+c.t).join(". ")}.`:`MODE: Sandbox (no set goal), ${run.months} months.`}
+BUILD BUDGET: he used ${run.used??"?"} of ${run.budget??"unlimited"} team days. Costs in days: welcome 1-email 1 / 5-email 3; abandon or onboarding 1-3 (app 2-4); post-purchase 2; churn prevention 2, both 4; segmentation by engagement 2 / behaviour 5; product recs 5; SMS flows 3 / full 5; brand-specific option 2-6; sunset 1; double opt-in 1; pop-up change 1-3; +20% value content 1. Anything already running is free.
+HIS CHANGES:
+${ch}
+LEFT AS THEY WERE: ${keep}
+RESULTS:
+${table}
+EVENTS DURING THE RUN:
+${run.events.map(e=>`- Month ${e[1]}: ${e[2]}`).join("\n")||"- None"}
+${run.range?`OUTCOME RANGE: his plan was re-run in ${run.range.n} versions of the business where each change works 60% to 140% as well as usual and traffic varies by up to 10%. ${run.range.pass!=null?`It hit the mission goal in ${run.range.pass} of ${run.range.n}. `:""}It beat doing nothing on revenue in ${run.range.beatRev} of ${run.range.n} and on margin in ${run.range.beatMar} of ${run.range.n}. Likely month ${run.months} ranges (8 in 10 outcomes): ${keys.filter(k=>run.range.band[k]).map(k=>`${mLabel(k,B)} ${METRICS[k].f(run.range.band[k].at(-1)[0])} to ${METRICS[k].f(run.range.band[k].at(-1)[1])}`).join("; ")}. He can see these odds. Use them when probing risk: how confident he would be forecasting this to the founder, and what he would test or watch to de-risk it.`:""}
+NOTE: This is a simplified simulation. Its rules: frequency above what relevance supports causes fatigue, unsubscribes and complaints; complaints and mailing unengaged people damage sender reputation and inbox placement; segmentation, personalisation and helpful content raise relevance; discounts lift conversion now but raise churn, attract deal seekers and train people to wait; sunsetting protects reputation but shrinks the reachable list; flows (welcome, abandon or onboarding, post-purchase, retention) and SMS add conversions, SMS costs money. Flow emails also count towards weekly email volume and fatigue. New builds ramp up (about 35% effect in month 1, 75% in month 2). Product recommendations need behaviour data to work well. An abandoned-checkout offer trains people to abandon. A pause option cuts churn but skipped months are not billed. Loyalty points cost about 5% of repeat revenue. Discount-acquired customers churn faster.`;
+}
+const COACH_RULES=run=>`You are Sam, Head of CRM and Retention at a UK DTC health brand. You are interviewing and coaching a marketer who is moving into CRM and lifecycle roles. He has just run a scenario in a CRM simulator. Here is everything about it:
+
+${run.kind==="life"?lifeSummary(run):runSummary(run)}
+${run.kind==="life"?"He played this week by week, so ask about the order of his decisions, what data he looked at, and how he used tests, not just the end setup.\n":""}
+How this conversation works. At the end of each of the player's messages the page adds the stage in square brackets. Follow it exactly.
+- [Stage WHY]: Ask the player why he made his changes. One short, open question that names one or two of his specific changes (or his choice to change little). No feedback, no hints, no praise, no numbers he hasn't seen.
+- [Stage INTERVIEW n of 2]: React to his answer in at most one short neutral sentence, then ask one probing question a real hiring manager would ask, based on what he said and the numbers. Examples of angles: the trade-off he accepted, what he would measure and when, what could go wrong, how he'd explain it to the founder or finance director, what he'd test first, what the "no change" line tells him. Still no feedback or verdict.
+- [Stage DEBRIEF]: Now give honest, specific feedback using his numbers. Use these headings, each on its own line starting with "## ": What you did well / What I'd challenge / The numbers that matter / What a senior CRM manager would do / Say it in an interview / Scores. Under "Say it in an interview" write a first-person answer of 4 to 6 sentences he could give if asked about this problem. Under "Scores" rate Analysis, Commercial judgement, Customer thinking and Communication out of 5, each with one line why.
+Style: British English, plain words, no em dashes, questions under 50 words, "- " for bullets, no other markdown.`;
+function openCoach(run){cur.run=run;refFor=null;renderCoach();show("coach");if(!run.chat.length)coachSend(null)}
+/* Reference panel: his choices and the data, visible while he answers Sam */
+let refFor=null;
+const refSec=(t,body,open)=>`<details class="refsec"${open?" open":""}><summary>${t}</summary><div class="refbody">${body}</div></details>`;
+const refTable=(head,rows)=>`<div class="tablewrap"><table class="reft"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<td style="font-family:var(--body)">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+function refQuick(run){
+ const B=BIZ[run.biz],M=MISSIONS.find(m=>m.id===run.mission),p=run.plan,b=run.base,L=p.at(-1),F=p[0],BL=b.at(-1),R=run.range;
+ const ch=LEVERS.filter(x=>run.lv[x.k]!==run.startLv[x.k]),keep=LEVERS.filter(x=>run.lv[x.k]===run.startLv[x.k]);
+ const keys=[...new Set([...TILE_KEYS[B.type],"msgs","open","click","unsub","list","eng"])];
+ const out=M?`<p><b>${run.ok?"Mission complete":"Not there yet"}</b>: ${esc(run.goalVal)}</p><p class="muted">Goal: ${esc(M.goal)}</p>${run.cons.length?`<p>${run.cons.map(c=>`${c.ok?"✓":"✗"} ${esc(c.t)}`).join("<br>")}</p>`:""}${R&&R.pass!=null?`<p>Odds: hit the goal in ${R.pass} of ${R.n} outcomes (${Math.round(R.pass/R.n*100)}%)</p>`:""}`:`<p>Sandbox, ${run.months} months, no set goal.</p>`;
+ return refSec("Outcome",out+(R?`<p class="muted">Beat doing nothing on revenue in ${R.beatRev} of ${R.n} outcomes, on margin in ${R.beatMar} of ${R.n}.</p>`:""),true)
+ +refSec(`What you changed <span class="muted">· ${run.used??"?"} of ${run.budget??"unlimited"} team days</span>`,ch.length?`<div class="chg">${ch.map(x=>`<div><span>${esc(val(x.label,B))}</span><b>${esc(lvText(x.k,run.startLv[x.k],B))} → ${esc(lvText(x.k,run.lv[x.k],B))}</b></div>`).join("")}</div>`:`<p class="muted">Nothing changed.</p>`,true)
+ +refSec("Key numbers",refTable(["Metric","M0",`M${run.months}`,"No change",...(R?["Likely"]:[])],keys.map(k=>[mLabel(k,B),METRICS[k].f(F[k]),`<b>${METRICS[k].f(L[k])}</b>`,METRICS[k].f(BL[k]),...(R?[R.band[k]?`${METRICS[k].f(R.band[k].at(-1)[0])} to ${METRICS[k].f(R.band[k].at(-1)[1])}`:""]:[])])),true)
+ +refSec("What happened",run.events.length?`<div class="events">${run.events.map(e=>`<div class="ev ${e[0]}"><span class="m">M${e[1]}</span><span>${esc(e[2])}</span></div>`).join("")}</div>`:`<p class="muted">No big swings.</p>`,true)
+ +refSec("Month by month",refTable(["Metric",...p.map(r=>"M"+r.m),"No change"],keys.map(k=>[mLabel(k,B),...p.map(r=>METRICS[k].f(r[k])),METRICS[k].f(BL[k])])))
+ +refSec("Left as they were",`<div class="chg">${keep.map(x=>`<div><span>${esc(val(x.label,B))}</span><b>${esc(lvText(x.k,run.lv[x.k],B))}</b></div>`).join("")}</div>`);
+}
+function refLife(run){
+ const G=run.G,M=LMISSIONS.find(m=>m.id===run.mission),r=G.rows,H=G.week,S0=G.start||lifeNew(run.mission);
+ const sg=x=>x.sign.popup+x.sign.lead+x.sign.footer;
+ const lines=[["MRR",x=>gbp(x.mrr)],["Active subscribers",x=>num(x.S)],["New subscribers (week)",x=>num(x.first)],["Monthly churn",x=>pct(x.churn)],["Sign-ups (week)",x=>num(sg(x))],["Engaged share of list",x=>pct(x.eng/x.list,0)],["Inbox placement",x=>pct(x.inbox)],["Complaints per send",x=>pct(x.complaint,3)]];
+ const step=Math.max(1,Math.round(H/8)),cps=[...new Set([...Array.from({length:Math.floor(H/step)+1},(_,i)=>i*step),H])].filter(w=>r[w]);
+ const all=r.map((_,w)=>w);
+ const outline=c=>esc(c).replace(/\. /g,".<br>");
+ return refSec("Outcome",M&&M.goal?`<p><b>${run.ok?"Mission complete":"Not achieved"}</b>: ${esc(run.goalVal||"")}</p><p class="muted">Goal: ${esc(M.goal)}</p>`:`<p>Sandbox, ${H} weeks.</p>`,true)
+ +refSec("Key numbers by week",refTable(["Metric",...cps.map(w=>"W"+w)],lines.map(([n,f])=>[n,...cps.map(w=>f(r[w]))])),true)
+ +refSec("Your decisions",G.log.length?`<div class="events">${G.log.map(l=>`<div class="ev"><span class="m">W${l.w}</span><span>${esc(l.t)}</span></div>`).join("")}</div>`:`<p class="muted">No decisions logged.</p>`,true)
+ +refSec("A/B tests",G.tests.length?G.tests.map(t=>{const c=zconf(t.a,t.b);return `<p><b>${esc(t.label)}</b><br>A ${t.a.n?pct(t.a.x/t.a.n,2):"n/a"} vs B ${t.b.n?pct(t.b.x/t.b.n,2):"n/a"} (${esc(t.metric)}) · confidence ${c==null?"n/a":pct(c,0)} · ${esc(t.status==="done"?(t.result||"done"):t.status)}</p>`}).join(""):`<p class="muted">None run.</p>`)
+ +refSec("Sign-up sources",refTable(["Source","Sign-ups","Opt-in","Bought in 30 days"],["popup","lead","footer"].map(s=>{const cr=cohortRate(G,s);return [SRC_NAME[s],num(G.src[s].sign),G.src[s].seen?pct(G.src[s].sign/G.src[s].seen,2):"n/a",cr==null?"n/a":pct(cr)]})))
+ +refSec("Setup: start vs now",`<p class="muted">Start</p><p>${outline(cfgOutline(S0.cfg))}</p><p class="muted" style="margin-top:8px">Now</p><p>${outline(cfgOutline(G.cfg))}</p>`)
+ +refSec("Sequences: start vs now",Object.keys(SEQ_NAME).map(k=>`<p><b>${SEQ_NAME[k]}</b><br><span class="muted">Start:</span> ${esc(seqOutline(S0.seqs[k],SEQ_KIND[k]==="customer"))}<br><span class="muted">Now:</span> ${esc(seqOutline(G.seqs[k],SEQ_KIND[k]==="customer"))}</p>`).join(""))
+ +refSec("Every week",refTable(["Metric",...all.map(w=>"W"+w)],lines.map(([n,f])=>[n,...all.map(w=>f(r[w]))])));
+}
+function refHTML(run){try{return run.kind==="life"?refLife(run):refQuick(run)}catch(e){return `<p class="muted">Couldn't build the run summary (${esc(e.message)}).</p>`}}
+function stageOf(run){const a=run.chat.filter(m=>m.role==="user"&&m.shown!==false).length;return run.done?3:Math.min(a,3)}
+function renderCoach(){
+ const run=cur.run,B=BIZ[run.biz],M=run.kind==="life"?LMISSIONS.find(m=>m.id===run.mission):MISSIONS.find(m=>m.id===run.mission),st=stageOf(run);
+ if(refFor!==run||!$("coachMain")){refFor=run;const wide=matchMedia("(min-width:1100px)").matches;
+  $("v-coach").innerHTML=`<div class="coachgrid"><div id="coachMain"></div><aside class="refpanel"><details id="refBox"${wide?" open":""}><summary><span>Your run: choices and data</span><span class="muted" style="font-size:12px;font-weight:400">keep open while you answer</span></summary><div class="refin">${refHTML(run)}</div></details></aside></div>`}
+ $("coachMain").innerHTML=`<div class="coach"><div class="top"><div><div class="eyebrow">${B.name} · ${M?esc(M.title):"Sandbox"}</div><h1>Debrief with Sam</h1></div><button class="btn" id="backRes">← Results</button></div>
+ <div class="stage">${["Why you did it","Interview","Interview","Feedback"].map((s,i)=>`<span class="${(run.done&&i===3)||(!run.done&&i===Math.min(st,3))?"on":""}">${s}</span>`).join("")}</div>
+ <div id="msgs" style="display:flex;flex-direction:column;gap:10px">${run.chat.filter(m=>m.shown!==false).map(msgHTML).join("")}</div>
+ <div id="coachStatus"></div>
+ ${run.done?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="tryAgain">Adjust and re-run</button><button class="btn" id="homeAgain">All missions</button></div>`:`<div class="composer" id="composer"><textarea id="ans" placeholder="Answer the way you would in an interview. Use the numbers."></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button class="linkbtn" id="skipBtn">Skip to feedback</button><button class="btn primary" id="sendBtn">Send</button></div></div>`}</div>`;
+ $("backRes").onclick=()=>{if(run.kind==="life")openLifeRun(run);else{renderResults(run);show("results")}};
+ if(run.done&&run.kind==="life"){$("tryAgain").textContent="Back to the mission";$("tryAgain").onclick=()=>openLifeRun(run);$("homeAgain").onclick=()=>{renderHome();show("home")}}
+ else if(run.done){$("tryAgain").onclick=()=>{cur={mission:M||null,biz:B,startLv:{...run.startLv},lv:{...run.lv},months:run.months,start:run.start,run,budget:M?M.budget:(run.budget||15),noLimit:!M&&run.budget==null};renderPanel();show("panel")};$("homeAgain").onclick=()=>{renderHome();show("home")}}
+ else{$("sendBtn").onclick=()=>{const t=$("ans").value.trim();if(t)coachSend(t);else coachStatus("Type your answer first, then press Send.")};$("skipBtn").onclick=()=>coachSend("I'd like my feedback now.",true);
+  $("ans").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();$("sendBtn").click()}});
+  if(coachCtl)coachBusy()}
+}
+function coachStatus(h){const s=$("coachStatus");if(s)s.innerHTML=`<p class="muted">${h}</p>`}
+function coachBusy(){const comp=$("composer");if(comp)comp.hidden=true;coachStatus(`Sam is still writing a reply. <button class="linkbtn" id="coachCancel">Cancel it and try again</button>`);const b=$("coachCancel");if(b)b.onclick=()=>{const p=coachPending;if(coachCtl)coachCtl.abort();coachCtl=null;dropPending();coachPending=null;renderCoach();if(p&&p.text&&$("ans"))$("ans").value=p.text}}
+let coachPending=null;
+function dropPending(){const p=coachPending;if(!p)return;const i=p.run.chat.lastIndexOf(p.pending);if(i>=0)p.run.chat.splice(i,1)}
+function mdLite(t){
+ const out=[];let list=false;
+ for(const raw of t.split(/\n/)){const l=raw.trim();
+  if(/^##\s+/.test(l)){if(list){out.push("</ul>");list=false}out.push(`<h4>${esc(l.replace(/^##\s+/,""))}</h4>`)}
+  else if(/^[-*]\s+/.test(l)){if(!list){out.push("<ul>");list=true}out.push(`<li>${esc(l.replace(/^[-*]\s+/,""))}</li>`)}
+  else if(l){if(list){out.push("</ul>");list=false}out.push(`<p>${esc(l)}</p>`)}}
+ if(list)out.push("</ul>");return out.join("");
+}
+function msgHTML(m){return m.role==="assistant"?`<div class="msg ai"><div class="who">Sam · CRM lead</div>${mdLite(m.content)}</div>`:`<div class="msg me"><div class="who">You</div>${esc(m.display||m.content)}</div>`}
+let coachCtl=null;
+async function coachSend(text,skip){
+ const run=cur.run;
+ if(!SAMPLE){coachStatus("Sam, the AI interviewer, runs inside Claude, so it is switched off in this public copy. Your results and charts above are all still here.");return}
+ if(coachCtl){coachBusy();return}
+ const answered=run.chat.filter(m=>m.role==="user"&&m.shown!==false).length;
+ let tag;
+ if(text===null)tag="[Stage WHY]";else if(skip||answered>=2)tag="[Stage DEBRIEF]";else tag=`[Stage INTERVIEW ${answered+1} of 2]`;
+ const pending=text===null?{role:"user",content:COACH_RULES(run)+"\n\n"+tag,shown:false}
+  :!run.chat.length?{role:"user",content:COACH_RULES(run)+"\n\nYour opening question didn't reach him, but he has already explained what he did and why:\n"+text+"\n\n"+tag,display:text}
+  :{role:"user",content:text+"\n\n"+tag,display:text};
+ run.chat.push(pending);
+ const debrief=tag==="[Stage DEBRIEF]";
+ const ctl=new AbortController();coachCtl=ctl;coachPending={run,pending,text};
+ renderCoach();
+ const box=document.createElement("div");box.className="msg ai";box.innerHTML=`<div class="who">Sam · CRM lead</div><div class="thinking"><i></i><i></i><i></i><span>${debrief?"Writing your feedback...":"Thinking..."}</span></div>`;$("msgs").appendChild(box);
+ coachStatus("");
+ const turns=run.chat.map(m=>({role:m.role,content:m.content}));
+ let got=false,timedOut=false;const to=setTimeout(()=>{if(!got){timedOut=true;ctl.abort()}},90000);
+ try{
+  const res=await SAMPLE(turns,{signal:ctl.signal,cache:false,modelTier:"default",onText:({text})=>{got=true;box.innerHTML=`<div class="who">Sam · CRM lead</div>${mdLite(text)}`;}});
+  clearTimeout(to);
+  if(coachCtl!==ctl)return;
+  run.chat.push({role:"assistant",content:res.text});if(debrief)run.done=true;
+ }catch(e){
+  clearTimeout(to);
+  if(coachCtl!==ctl)return;
+  dropPending();
+  const msg=timedOut?"Sam didn't reply. If Claude asked for permission at the top of the page, allow it, then press Send again.":{not_granted:"The coach needs permission to use Claude. Allow it when asked and try again.",rate_limited:"You've hit a usage limit. Try again a bit later.",refused:"Claude couldn't answer that. Try rephrasing.",cancelled:""}[e&&e.code]??`Something went wrong reaching Claude (${(e&&(e.code||e.message))||"unknown error"}). Try again.`;
+  coachCtl=null;coachPending=null;if(cur.run===run){renderCoach();if(text&&$("ans"))$("ans").value=text;if(msg)coachStatus(esc(msg))}return;
+ }
+ coachCtl=null;coachPending=null;saveRun(run);if(cur.run===run)renderCoach();
+ const last=$("msgs").lastElementChild;if(last)last.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ===================== HISTORY ===================== */
+function renderHist(){
+ $("v-hist").innerHTML=`<div class="top"><div><div class="eyebrow">Every run you've made</div><h1>Run history</h1></div><button class="btn" data-home>← All missions</button></div>
+ <div class="hist">${RUNS.length?RUNS.map(r=>{if(r.kind==="life"){const LM=LMISSIONS.find(m=>m.id===r.mission);const wk=r.week??(r.G?r.G.week:0);return `<button class="mrow" data-run="${esc(r.id)}"><span><b>Rooted lifecycle · ${esc(LM?LM.title:"")}</b><br><span class="muted" style="font-size:13px">${new Date(r.d).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · week ${wk} of ${LM?LM.weeks:"?"}${r.goalVal?" · "+esc(r.goalVal):""}${r.done?" · debriefed":""}</span></span><span class="pill ${r.ok?"done":LM&&wk>=LM.weeks?"tried":"new"}">${r.ok?"Complete":LM&&wk>=LM.weeks?(LM.check?"Missed":"Finished"):"In progress"}</span></button>`}const B=BIZ[r.biz],M=MISSIONS.find(m=>m.id===r.mission);const n=LEVERS.filter(x=>r.lv[x.k]!==r.startLv[x.k]).length;
+  return `<button class="mrow" data-run="${esc(r.id)}"><span><b>${B.name} · ${M?esc(M.title):"Sandbox"}</b><br><span class="muted" style="font-size:13px">${new Date(r.d).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${n} change${n===1?"":"s"}${r.goalVal?" · "+esc(r.goalVal):""}${r.done?" · debriefed":""}</span></span><span class="pill ${r.ok?"done":r.ok===false?"tried":"new"}">${r.ok?"Complete":r.ok===false?"Missed":"Sandbox"}</span></button>`}).join(""):`<p class="muted">No runs yet. Pick a mission to start.</p>`}</div>`;
+ $("v-hist").querySelector("[data-home]").onclick=()=>{renderHome();show("home")};
+ $("v-hist").querySelector(".hist").onclick=e=>{const b=e.target.closest("[data-run]");if(!b)return;const r=RUNS.find(x=>x.id===b.dataset.run);if(!r)return;if(r.kind==="life"){openLifeRun(r);return}cur={mission:MISSIONS.find(m=>m.id===r.mission)||null,biz:BIZ[r.biz],startLv:{...r.startLv},lv:{...r.lv},months:r.months,start:r.start,run:r,budget:r.budget||12};renderResults(r);show("results")};
+}
+
+/*LIFE-START*/
+/* ===================== LIFECYCLE ENGINE (Rooted, weekly) ===================== */
+const LIFE={price:29,gm:.68,addon:15,cap:3};
+const LT={
+ popSeen:{immediate:.7,delay:.55,scroll:.4,exit:.35},
+ popTime:{immediate:.8,delay:1,scroll:1.05,exit:1.15},
+ popOpt:{none:.015,pct10:.045,pct15:.052,freeship:.038,gift:.05},
+ popDs:{none:.15,pct10:.45,pct15:.55,freeship:.35,gift:.3},
+ popIntent:{none:.8,pct10:1,pct15:1,freeship:.95,gift:1.05},
+ popDisc:{none:0,pct10:10,pct15:15,freeship:5,gift:5},
+ leadOpt:{guide:.025,mealplan:.03,quiz:.045},
+ leadIntent:{guide:.75,mealplan:.85,quiz:1.3},
+ ptype:{value:{click:.09,conv:.02,unsub:.0012,trust:1},story:{click:.07,conv:.05,unsub:.0016,trust:.8},proof:{click:.08,conv:.08,unsub:.002,trust:.6},offer:{click:.12,conv:.22,unsub:.004,trust:0},urgency:{click:.1,conv:.24,unsub:.007,trust:-.3}},
+ ctype:{education:{click:.1,unsub:.001},checkin:{click:.08,unsub:.0008},story:{click:.07,unsub:.001},upsell:{click:.09,unsub:.003}},
+ subj:{plain:.97,curiosity:1.08,benefit:1.03,personal:1.05},
+ subjClick:{plain:1,curiosity:.92,benefit:1.08,personal:1.02},
+ cOpen:{eng:.38,risk:.12,lapsed:.03},
+ cComp:{eng:.0003,risk:.0012,lapsed:.0035},
+ camp:{value:{click:.06,conv:.025,unsub:.0015},product:{click:.07,conv:.045,unsub:.002},promo:{click:.09,conv:.05,unsub:.003}},
+ churnM:[.22,.15,.11,.08,.05],
+ age:[1/4.33,1/4.33,1/4.33,1/13,0],
+ save:{none:0,pause:.15,skip:.12,discount:.22}
+};
+const SEQ_KIND={welcome:"prospect",lead:"prospect",onboard:"customer",winback:"winback"};
+const dc=o=>JSON.parse(JSON.stringify(o));
+function lifeBlank(){return {
+ week:0,
+ cfg:{popup:{on:true,offer:"pct15",timing:"immediate",dest:"welcome"},lead:{on:true,type:"guide",dest:"list"},doi:false,sunset:"off",
+  camp:{perWeek:3,value:10,product:30,promo:60,audience:"all",discount:15,subj:"plain"},pause:false,saveOffer:"none",preRenewal:false},
+ seqs:{welcome:{discount:15,emails:[{gap:0,type:"offer",subj:"benefit"},{gap:1,type:"offer",subj:"plain"},{gap:2,type:"urgency",subj:"plain"}]},
+  lead:{discount:10,emails:[]},onboard:{discount:0,emails:[]},winback:{discount:20,emails:[{gap:7,type:"offer",subj:"plain"}]}},
+ list:{eng:14000,risk:9000,lapsed:19000,ds:.35,intent:.8},
+ subs:[700,550,450,1100,2400],dsc:.3,rep:78,pendReact:0,
+ pipe:[],recent:[],coh:{popup:{},lead:{},footer:{}},since:{welcome:0,lead:0,onboard:0,winback:0},
+ sstats:{},src:{popup:{seen:0,sign:0},lead:{seen:0,sign:0},footer:{seen:0,sign:0}},srcW:[],
+ camplog:[],queue:[],tests:[],log:[],rows:[],reasons:{notice:0,price:0,much:0,other:0},seed:12345,tid:0,inbox:[]
+}}
+/* ---- surprise mode ---- */
+const SURPRISES=[
+ {id:"gmail",kind:"silent",title:"Gmail tightened its spam filtering",len:0,rel:/engaged|Sunset/i,
+  what:"From week {s}, Gmail filtered much harder on engagement, so mailing people who rarely open did far more damage to inbox placement than before.",
+  strong:"Notice inbox placement sliding with no change on your side, then narrow campaigns to engaged (and at-risk) people and tighten the sunset rule."},
+ {id:"bots",kind:"silent",title:"Bot sign-up attack",len:6,rel:/Double opt-in on|engaged only|Sunset/i,
+  what:"In weeks {s} to {e}, bots filled the sign-up forms with fake addresses, including spam traps. Sign-ups and opt-in rates jumped but none of them were real people, and mailing the traps damaged sender reputation.",
+  strong:"Spot sign-ups and opt-in rates jumping with no change on your side while 30-day buyers fall, turn on double opt-in, and keep campaigns away from the unengaged part of the list."},
+ {id:"flow",kind:"silent",title:"A sequence trigger broke",len:0,
+  what:"In week {s}, an ESP update broke the trigger for the {seq} sequence. New sign-ups skipped it and went straight onto the main list until it was rebuilt.",
+  strong:"Notice the sequence's Sent numbers stop growing and its orders dry up, then rebuild or re-queue the sequence."},
+ {id:"payfail",kind:"silent",title:"Card payments started failing",len:4,rel:/Pre-renewal reminder on/i,
+  what:"In weeks {s} to {e}, a payment processor problem made far more renewals fail, so subscribers dropped off without choosing to cancel.",
+  strong:"Spot churn jumping while the cancellation reasons stay the same, find the failed payments on the Customers tab, and turn on pre-renewal reminders so people update their cards."},
+ {id:"stock",kind:"told",title:"Stock shortage",from:"Priya (Ops)",lead:1,len:3,rel:/Campaign plan|Pop-up|onboarding/i,
+  msg:"Heads up: the hormone blend is out of stock from next week for about three weeks. New orders will ship two to three weeks late. Existing subscribers are covered from reserve stock.",
+  what:"In weeks {s} to {e}, new orders shipped late, so far more first-month customers cancelled.",
+  strong:"Tell new customers what's happening: an early onboarding email (within a few days of ordering, not an upsell) sets expectations about the delay and stops most of the extra cancellations. Don't pile on extra promos to new people while you can't ship to them."},
+ {id:"comp",kind:"told",title:"Competitor sale",from:"Hannah (Founder)",lead:0,len:4,rel:/discount|Save offer|Campaign plan|Pause option/i,
+  msg:"Bloom Daily has just launched 40% off the first box, running for a month. Our conversion is going to take a hit. Should we match it?",
+  what:"In weeks {s} to {e}, a competitor's 40%-off offer cut conversion and pulled price-sensitive subscribers away.",
+  strong:"Hold price rather than start a discount war (deeper discounts train the list and bring in deal-seekers who churn), protect existing subscribers with a pause or save offer, and lean on value and proof."},
+ {id:"press",kind:"told",title:"Press feature",from:"Tom (Marketing)",lead:1,len:2,rel:/Pop-up|Lead magnet|welcome|nurture/i,
+  msg:"Great news: we're the lead feature in The Midlife Edit newsletter next week (about 400k readers). Expect a big traffic spike for a week or two.",
+  what:"In weeks {s} to {e}, a press feature brought a big spike of high-intent visitors.",
+  strong:"Before the spike lands, make sure the pop-up and lead magnet capture well and route into strong sequences, so the extra traffic turns into subscribers."}
+];
+function routedSeq(G){for(const s of ["popup","lead"]){const c=G.cfg[s];if(c.on&&c.dest!=="list"&&G.seqs[c.dest].emails.length)return c.dest}return null}
+function pickSurprises(G,H){
+ const n=H<=10?(Math.random()<.5?1:2):H<=16?2:H<=26?3:4;
+ const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ const pool=sh(SURPRISES.map(s=>s.id)),kind=id=>SURPRISES.find(s=>s.id===id).kind;
+ let pick=pool.slice(0,n);
+ for(const k of ["silent","told"])if(n>=2&&!pick.some(id=>kind(id)===k)){const add=pool.find(id=>kind(id)===k&&!pick.includes(id));const i=pick.findIndex(id=>kind(id)!==k&&pick.filter(x=>kind(x)===kind(id)).length>1);pick[i>=0?i:pick.length-1]=add}
+ pick=sh(pick);
+ return pick.map((id,i)=>{const S=SURPRISES.find(s=>s.id===id),lo=2+Math.floor((H-5)*i/n),hi=2+Math.floor((H-5)*(i+1)/n)-1,s=lo+Math.floor(Math.random()*Math.max(1,hi-lo+1));
+  return {id,s,e:S.len?Math.min(H,s+S.len-1):H,m:S.kind==="told"?Math.max(1,s-S.lead):null}});
+}
+function fixFlow(G,seqId,isRoute){for(const ev of G.surp||[])if(ev.id==="flow"&&ev.seq&&!ev.fixedW&&G.week>=ev.s&&(isRoute||seqId===ev.seq))ev.fixedW=G.week}
+function surpFx(G,w){
+ const x={traffic:1,intent:1,conv:1,churn:1,ch0:1,gmail:false,bots:0,pay:0,flow:null};
+ for(const ev of G.surp||[]){
+  const S=SURPRISES.find(s=>s.id===ev.id),on=w>=ev.s&&w<=ev.e;
+  if(S.kind==="told"&&w===ev.m)(G.inbox||(G.inbox=[])).push({w,from:S.from,text:S.msg,id:ev.id});
+  if(w===ev.s){ev.snap=dc(G.cfg);if(ev.id==="flow"){ev.seq=routedSeq(G);if(!ev.seq)ev.none=true}}
+  if(ev.id==="gmail"&&w>=ev.s)x.gmail=true;
+  if(ev.id==="bots"&&on)x.bots=1;
+  if(ev.id==="payfail"&&on)x.pay=1;
+  if(ev.id==="flow"&&ev.seq&&w>=ev.s&&!ev.fixedW)x.flow=ev.seq;
+  if(ev.id==="stock"&&w>=ev.s&&w<=ev.e+2)x.ch0=1+1.8*(G.seqs.onboard.emails.length&&G.seqs.onboard.emails[0].gap<=3&&G.seqs.onboard.emails[0].type!=="upsell"?.35:1);
+  if(ev.id==="comp"&&on){x.conv*=.8;x.churn*=1.12}
+  if(ev.id==="press"&&on){x.traffic*=w===ev.s?2.5:1.6;x.intent*=1.1}
+ }
+ return x;
+}
+function onboardQ(seq){
+ if(!seq.emails.length)return 1;
+ let day=0,edu=0,chk=0,story=0,early=0;
+ for(const e of seq.emails){day+=e.gap;if(day<=35){if(e.type==="education")edu++;if(e.type==="checkin"&&day>=14)chk=1;if(e.type==="story")story=1}if(e.type==="upsell"&&day<14)early=1}
+ return clamp(1-.05*Math.min(edu,3)-.05*chk-.02*story+.05*early,.78,1.06);
+}
+function stat(G,key,i){const a=G.sstats[key]||(G.sstats[key]=[]);return a[i]||(a[i]={sent:0,open:0,click:0,unsub:0,orders:0,rev:0})}
+function enterSeq(G,seqId,n,meta,day){
+ const seq=G.seqs[seqId];
+ const t=G.tests.find(x=>x.kind==="seq"&&x.status==="running"&&x.target===seqId);
+ const parts=t?[["A",n/2,seq],["B",n/2,t.B]]:[["A",n,seq]];
+ for(const [v,m,s] of parts){
+  if(!s.emails.length)continue;
+  if(t){t[v==="A"?"a":"b"].n+=m}
+  G.pipe.push({seq:seqId,v,tid:t?t.id:null,n:m,emails:dc(s.emails),disc:s.discount,idx:0,next:day+s.emails[0].gap,trust:0,offer:false,openSum:0,sent:0,w:G.week,...meta});
+ }
+}
+function toList(G,n,meta){
+ const L=G.list,tot=L.eng+L.risk+L.lapsed;
+ L.ds=(L.ds*tot+n*meta.ds)/(tot+n);L.intent=(L.intent*tot+n*meta.intent)/(tot+n);
+ const e=meta.eng??.65;L.eng+=n*e;L.risk+=n*(1-e);
+ if(meta.src&&G.coh[meta.src])G.recent.push({src:meta.src,w:meta.cw??G.week,n:n*e});
+}
+function credit(G,src,cw,o){if(G.coh[src]&&cw!=null&&G.week-cw<4){const c=G.coh[src][cw];if(c)c.o+=o}}
+function lifeWeek(G){
+ const R=()=>{G.seed=(G.seed*1664525+1013904223)>>>0;return G.seed/4294967296},N=a=>1+(R()-.5)*a;
+ const w=++G.week,d0=(w-1)*7,d1=w*7,C=G.cfg;
+ // build queue
+ let cap=G.cap||LIFE.cap;const live=[];
+ while(cap>1e-9&&G.queue.length){const q=G.queue[0],use=Math.min(cap,q.left);q.left-=use;cap-=use;if(q.left<=1e-9){G.queue.shift();applyPatch(G,q.patch);live.push(q.label)}else break}
+ live.forEach(l=>G.log.push({w,t:"Went live: "+l}));
+ const SX=surpFx(G,w);
+ const BF=G.bf&&w===G.bf.week?G.bf.plan:null;if(BF)SX.conv*=1.5;
+ const ib=clamp(.6+(G.rep-40)/60*.39,.4,.985);
+ const T={sends:0,opens:0,compl:0,unsub:0,lapsedSent:0,riskSent:0};
+ const orders=[];
+ const sessions=14000*N(.08)*SX.traffic*(BF?2:1);
+ G.recent=G.recent.filter(r=>w-r.w<4);
+ // capture
+ const sign={popup:0,lead:0,footer:0},seen={popup:0,lead:0,footer:0};
+ for(const s of ["popup","lead","footer"])G.coh[s][w]={n:0,o:0};
+ if(C.popup.on){
+  const tp=G.tests.find(t=>t.kind==="popup"&&t.status==="running");
+  const vs=tp?[["a",C.popup,.5],["b",{...C.popup,...tp.B},.5]]:[["a",C.popup,1]];
+  for(const [v,p,sh] of vs){
+   const sn=sessions*sh*LT.popSeen[p.timing],sg=sn*LT.popOpt[p.offer]*LT.popTime[p.timing]*(C.doi?.75:1)*N(.1);
+   if(tp){tp[v].n+=sessions*sh;tp[v].x+=sg}
+   seen.popup+=sn;sign.popup+=sg;
+   const meta={src:"popup",intent:LT.popIntent[p.offer]*(C.doi?1.08:1)*SX.intent,ds:LT.popDs[p.offer]};
+   const inst=LT.popDisc[p.offer]>0?sg*.035*meta.intent*SX.conv:0;
+   if(inst){orders.push({n:inst,disc:LT.popDisc[p.offer],ds:meta.ds,src:"popup",cw:w});G.coh.popup[w].o+=inst}
+   const rest=sg-inst;
+   if(p.dest!=="list"&&G.seqs[p.dest].emails.length&&SX.flow!==p.dest)enterSeq(G,p.dest,rest,meta,d0+3);else toList(G,rest,{...meta,cw:w});
+  }
+ }
+ if(C.lead.on){
+  const sn=sessions*.3,sg=sn*LT.leadOpt[C.lead.type]*(C.doi?.75:1)*N(.1);seen.lead+=sn;sign.lead+=sg;
+  const meta={src:"lead",intent:LT.leadIntent[C.lead.type]*(C.doi?1.08:1)*SX.intent,ds:.1};
+  if(C.lead.dest!=="list"&&G.seqs[C.lead.dest].emails.length&&SX.flow!==C.lead.dest)enterSeq(G,C.lead.dest,sg,meta,d0+3);else toList(G,sg,{...meta,cw:w});
+ }
+ {const sg=sessions*.003*N(.1);seen.footer+=sessions;sign.footer+=sg;toList(G,sg,{src:"footer",intent:.7,ds:.15,cw:w})}
+ if(SX.bots){const b=14000*.02*(C.doi?.03:1)*N(.3),bp=C.popup.on?b*.5:0;sign.popup+=bp;sign.footer+=b-bp;toList(G,b,{src:"footer",intent:0,ds:0,eng:0,cw:w});G.trap=(G.trap||0)+b}
+ if(G.trap){const cp0=C.camp,lapF0={off:1,"180":.5,"90":0}[C.sunset],tm=cp0.perWeek?G.trap*(cp0.audience==="engaged"?0:cp0.audience==="warm"?.5:.5+.5*lapF0):0;G.rep-=tm/1000*2;G.trap*=.92}
+ for(const s in sign){G.coh[s][w].n=sign[s];G.src[s].seen+=seen[s];G.src[s].sign+=sign[s]}
+ G.srcW.push({w,seen:{...seen},sign:{...sign}});if(G.srcW.length>60)G.srcW.shift();
+ // prospect + winback sequences
+ let reacts=0,upsellRev=0;
+ const runPipe=kinds=>{
+  for(const c of G.pipe){
+   if(!kinds.includes(SEQ_KIND[c.seq]))continue;
+   while(c.idx<c.emails.length&&c.next<d1&&c.n>.01){
+    const e=c.emails[c.idx],key=c.seq+":"+c.v,st=stat(G,key,c.idx),del=c.n*ib;
+    if(SEQ_KIND[c.seq]==="customer"){
+     const op=clamp(.62*Math.pow(.93,c.idx)*LT.subj[e.subj],.1,.85),ct=LT.ctype[e.type]||LT.ctype.education;
+     const cl=del*op*ct.click*LT.subjClick[e.subj],up=e.type==="upsell"?cl*.12:0,un=del*ct.unsub;
+     st.sent+=c.n;st.open+=del*op;st.click+=cl;st.unsub+=un;st.orders+=up;st.rev+=up*LIFE.addon;upsellRev+=up*LIFE.addon;
+     T.sends+=c.n;T.opens+=del*op;T.unsub+=un;T.compl+=un*.08;
+    } else {
+     const pt=LT.ptype[e.type]||LT.ptype.value;
+     const op=clamp(.55*Math.pow(.9,c.idx)*LT.subj[e.subj]*(c.idx>0&&e.gap<2?.92:1)*(.7+.3*Math.min(1.5,c.intent)),.04,.8);
+     const cl=del*op*pt.click*LT.subjClick[e.subj];
+     const isOffer=e.type==="offer"||e.type==="urgency";
+     const conv=SX.conv*pt.conv*(e.type==="urgency"&&!c.offer?.4:1)*c.intent*(1+.12*c.trust)*(isOffer?1+c.disc/100*1.5:1)*(!isOffer&&c.ds>.3?1-c.ds*.3:1)*(c.src==="lead"&&isOffer&&c.trust<1.5?.55:1);
+     const o=Math.min(c.n*.5,cl*conv);
+     const ur=pt.unsub+(c.idx>0&&e.gap<2?.003:0)+(c.src==="lead"&&isOffer&&c.idx===0?.004:0)+Math.max(0,c.idx-6)*.0008+(c.src==="cancel"?.002:0);
+     const un=del*ur;
+     st.sent+=c.n;st.open+=del*op;st.click+=cl;st.unsub+=un;st.orders+=o;st.rev+=o*LIFE.price*(1-(isOffer?c.disc:0)/100);
+     T.sends+=c.n;T.opens+=del*op;T.unsub+=un;T.compl+=un*.1;
+     if(c.tid){const t=G.tests.find(x=>x.id===c.tid);if(t){const s2=t[c.v==="A"?"a":"b"];s2.x+=o;s2.u=(s2.u||0)+un}}
+     if(c.seq==="winback")reacts+=o;
+     else{orders.push({n:o,disc:isOffer?c.disc:0,ds:c.ds,src:c.src,cw:c.w});credit(G,c.src,c.w,o)}
+     c.n-=o+un;c.trust+=pt.trust*op/.4;if(e.type==="offer")c.offer=true;
+     c.openSum+=op;c.sent++;
+    }
+    c.idx++;if(c.idx<c.emails.length)c.next+=c.emails[c.idx].gap;
+   }
+  }
+  G.pipe=G.pipe.filter(c=>{
+   if(!kinds.includes(SEQ_KIND[c.seq]))return true;
+   if(c.idx>=c.emails.length||c.n<=.01){if(SEQ_KIND[c.seq]==="prospect"&&c.n>.01)toList(G,c.n,{src:c.src,intent:c.intent,ds:c.ds,eng:clamp((c.openSum/Math.max(1,c.sent))*1.3,.2,.85),cw:c.w});return false}
+   return true});
+ };
+ runPipe(["prospect","winback"]);
+ // campaigns
+ const cp=BF?{...C.camp,perWeek:BF.sends,value:0,product:0,promo:100,discount:BF.disc,audience:BF.aud}:C.camp,k=cp.perWeek,L=G.list;
+ const tot=cp.value+cp.product+cp.promo||1,share={value:cp.value/tot,product:cp.product/tot,promo:cp.promo/tot};
+ const types=[];if(k>0){const raw=Object.entries(share).map(([t,s])=>[t,s*k]);const base=raw.map(([t,x])=>[t,Math.floor(x),x-Math.floor(x)]);let left=k-base.reduce((a,b)=>a+b[1],0);base.sort((a,b)=>b[2]-a[2]);for(const b of base){if(left>0){b[1]++;left--}for(let i=0;i<b[1];i++)types.push(b[0])}}
+ const tiers=["eng"];if(cp.audience!=="engaged")tiers.push("risk");if(cp.audience==="all")tiers.push("lapsed");
+ const lapF={off:1,"180":.5,"90":0}[C.sunset];
+ const opt=2+(cp.audience==="engaged"?1.5:cp.audience==="warm"?.7:0)+share.value*1.2;
+ const F=1+.15*Math.pow(Math.max(0,k-opt),1.3);
+ const ts=G.tests.find(t=>t.kind==="subj"&&t.status==="running");
+ let cOrdersEng=0;
+ for(const t of types){
+  let aud=0,sent=0,opens=0,clicks=0,uns=0,ord=0;
+  for(const tier of tiers){
+   const n=L[tier]*(tier==="lapsed"?lapF:1);if(n<1)continue;
+   const del=n*ib;
+   const sj=ts?[[cp.subj,.5,"a"],[ts.B.subj,.5,"b"]]:[[cp.subj,1,null]];
+   let op=0,cl=0;
+   for(const [s,sh,v] of sj){const o=del*sh*LT.cOpen[tier]*LT.subj[s]/Math.sqrt(F);op+=o;cl+=o*LT.camp[t].click*LT.subjClick[s];if(v){ts[v].n+=del*sh;ts[v].x+=o}}
+   const conv=SX.conv*LT.camp[t].conv*L.intent*(t==="promo"?1+cp.discount/100*1.5:1-L.ds*.4);
+   const o=cl*conv,un=del*LT.camp[t].unsub*F*(tier==="lapsed"?1.4:1),cm=del*LT.cComp[tier]*F*(t==="promo"?1.2:1);
+   aud+=n;sent+=del;opens+=op;clicks+=cl;uns+=un;ord+=o;
+   T.sends+=n;T.opens+=op;T.unsub+=un;T.compl+=cm;if(tier==="lapsed")T.lapsedSent+=n;if(tier==="risk")T.riskSent+=n;
+   L[tier]=Math.max(0,L[tier]-un-o);
+   if(tier==="risk"){const mv=op*.5;L.risk-=mv;L.eng+=mv}
+   if(tier==="lapsed"){const mv=op*.5;L.lapsed-=mv;L.risk+=mv}
+   if(tier==="eng")cOrdersEng+=o;
+   orders.push({n:o,disc:t==="promo"?cp.discount:0,ds:L.ds,src:"list",cw:null});
+  }
+  G.camplog.unshift({w,type:t,aud,sent,open:sent?opens/sent:0,click:sent?clicks/sent:0,unsub:sent?uns/sent:0,orders:ord,rev:ord*LIFE.price*(1-(t==="promo"?cp.discount:0)/100),subj:cp.subj});
+ }
+ G.camplog=G.camplog.slice(0,40);
+ {const rn=G.recent.reduce((a,r)=>a+r.n,0),fr=L.eng>0?Math.min(1,rn/L.eng):0,cr=cOrdersEng*fr;if(rn>0)for(const r of G.recent)credit(G,r.src,r.w,cr*r.n/rn)}
+ const rel=clamp(.45+share.value*.35+(cp.audience!=="all"?.08:0)-(F-1)*.4,.1,.9);
+ const e2r=L.eng*(k===0?.08:.05*(1.3-rel)),r2l=L.risk*.045;L.eng-=e2r;L.risk+=e2r-r2l;L.lapsed+=r2l;
+ // organic
+ orders.push({n:sessions*.0011*N(.1)*SX.conv,disc:0,ds:.2,src:"organic",cw:null});
+ // subscriptions
+ const newN=orders.reduce((a,o)=>a+o.n,0);
+ const S0=G.subs.reduce((a,b)=>a+b,0);
+ const dsIn=orders.reduce((a,o)=>a+o.n*(o.ds*.6+o.disc/100*1.5+.1),0);
+ G.dsc=clamp((G.dsc*S0+dsIn)/(S0+newN),0,1);
+ const q=onboardQ(G.seqs.onboard);
+ let cancels=0,saves=0,ch0=0;
+ for(let i=0;i<5;i++){
+  const r=LT.churnM[i]/4.33*.95*(i<3?q:1)*(C.preRenewal?.95:1)*(C.pause?.9:1)*(i<2?1+G.dsc*.7:1+G.dsc*.25)*SX.churn*(i===0?SX.ch0:1)*(BF&&BF.existing?.9:1)*N(.1);
+  const c=G.subs[i]*r,s=c*LT.save[C.saveOffer];if(i===0)ch0=G.subs[0]?(c-s)/G.subs[0]*4.33:0;G.subs[i]-=c-s;cancels+=c;saves+=s;
+ }
+ // Black Friday cohort: deal-seekers cancel fast after the discounted box
+ let bfLost=0;if(G.bfc&&G.bfc.n>1&&w>G.bf.week&&w<=G.bf.week+12){bfLost=G.bfc.n*G.bfc.rate/4.33;G.bfc.n-=bfLost;let left=bfLost;for(let i=0;i<2&&left>0;i++){const t=Math.min(left,G.subs[i]);G.subs[i]-=t;left-=t}cancels+=bfLost}
+ // failed renewals (involuntary churn, no survey answer)
+ const failRate=.0008*(SX.pay?7:1)*(C.preRenewal?.6:1)*N(.2);let failed=0;
+ for(let i=0;i<5;i++){const f=G.subs[i]*failRate;G.subs[i]-=f;failed+=f}
+ const saveCost=(C.saveOffer==="discount"?saves*LIFE.price*.6:0)+(BF&&BF.existing?S0*LIFE.price*BF.disc/100*.25:0);
+ if(BF&&BF.existing)G.dsc=clamp(G.dsc+.03*BF.disc/30,0,1);
+ if(C.saveOffer==="discount")G.dsc=clamp(G.dsc+saves/Math.max(1,S0)*.4,0,1);
+ for(let i=3;i>=0;i--){const m=G.subs[i]*LT.age[i];G.subs[i]-=m;G.subs[i+1]+=m}
+ if(BF)G.bfc={n:newN,rate:.12+BF.disc/100*1.1};
+ G.subs[0]+=newN+G.pendReact;const reactsIn=G.pendReact;G.pendReact=reacts;
+ const vol=cancels-saves,net=vol+failed;
+ {const rn=1.0*q,pr=.6*(1+G.dsc*1.5)*(SX.churn>1?1.8:1),mu=.5*(C.pause||C.saveOffer==="skip"||C.saveOffer==="pause"?.5:1),ot=.3,tt=rn+pr+mu+ot;G.reasons.notice+=vol*rn/tt;G.reasons.price+=vol*pr/tt;G.reasons.much+=vol*mu/tt;G.reasons.other+=vol*ot/tt}
+ // customer sequences
+ if(G.seqs.onboard.emails.length&&newN>0)G.pipe.push({seq:"onboard",v:"A",tid:null,n:newN,emails:dc(G.seqs.onboard.emails),disc:0,idx:0,next:d0+3+G.seqs.onboard.emails[0].gap,trust:0,offer:false,openSum:0,sent:0,w,src:"cust",intent:1,ds:G.dsc});
+ if(net>0)enterSeq(G,"winback",net,{src:"cancel",intent:.45,ds:.5},d0+3);
+ runPipe(["customer","winback"]);
+ G.pendReact+=reacts;
+ // deliverability
+ const crate=T.sends?T.compl/T.sends:0,lapS=T.sends?T.lapsedSent/T.sends:0;
+ const nonEng=T.sends?(T.lapsedSent+T.riskSent)/T.sends:0;
+ const rt=clamp(100-Math.max(0,crate-.0003)*30000-lapS*30-(SX.gmail?(nonEng-lapS)*6+lapS*45:0),30,99);G.rep+=(rt-G.rep)*.15;
+ const S=G.subs.reduce((a,b)=>a+b,0),paused=C.pause?.03:0;
+ const firstRev=orders.reduce((a,o)=>a+o.n*LIFE.price*(1-o.disc/100),0)+reactsIn*LIFE.price*(1-G.seqs.winback.discount/100);
+ const rev=S*LIFE.price/4.33*(1-paused)+firstRev+upsellRev-saveCost;
+ const bySrc={};for(const o of orders)bySrc[o.src]=(bySrc[o.src]||0)+o.n;
+ const row={w,sessions,sign:{...sign},eng:L.eng,risk:L.risk,lapsed:L.lapsed,list:L.eng+L.risk+L.lapsed,sends:T.sends,open:T.sends?T.opens/T.sends:0,unsub:T.sends?T.unsub/T.sends:0,complaint:crate,inbox:ib,first:newN,bySrc,reacts:reactsIn,cancels,saves,failed,ch0,S,mrr:S*LIFE.price*(1-paused),rev,margin:rev*LIFE.gm,churn:S0?net/S0*4.33:0,q,dsc:G.dsc};
+ G.rows.push(row);
+ return row;
+}
+function applyPatch(G,p){
+ if(p.kind==="cfg"){let o=G.cfg;const ks=p.path.split(".");for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks.at(-1)]=p.value;if(/\.dest$/.test(p.path))fixFlow(G,null,true)}
+ else if(p.kind==="seq"){G.seqs[p.id]=dc(p.seq);G.since[p.id]=G.week;delete G.sstats[p.id+":A"];fixFlow(G,p.id)}
+ else if(p.kind==="test"){const t=G.tests.find(x=>x.id===p.tid);if(t&&t.status==="queued"){t.status="running";t.startW=G.week}}
+}
+/* ---- scenario set-ups ---- */
+const HEALTHY=()=>({
+ cfg:{popup:{on:true,offer:"gift",timing:"delay",dest:"welcome"},lead:{on:true,type:"quiz",dest:"lead"},doi:false,sunset:"180",
+  camp:{perWeek:3,value:40,product:35,promo:25,audience:"warm",discount:10,subj:"benefit"},pause:true,saveOffer:"skip",preRenewal:true},
+ seqs:{welcome:{discount:10,emails:[{gap:0,type:"value",subj:"benefit"},{gap:2,type:"story",subj:"personal"},{gap:3,type:"offer",subj:"benefit"},{gap:3,type:"proof",subj:"benefit"},{gap:2,type:"urgency",subj:"plain"}]},
+  lead:{discount:10,emails:[{gap:0,type:"value",subj:"benefit"},{gap:2,type:"story",subj:"personal"},{gap:3,type:"proof",subj:"benefit"},{gap:3,type:"offer",subj:"benefit"},{gap:2,type:"urgency",subj:"plain"}]},
+  onboard:{discount:0,emails:[{gap:2,type:"education",subj:"benefit"},{gap:5,type:"education",subj:"benefit"},{gap:7,type:"checkin",subj:"personal"},{gap:7,type:"story",subj:"personal"},{gap:9,type:"education",subj:"benefit"},{gap:14,type:"upsell",subj:"benefit"}]},
+  winback:{discount:15,emails:[{gap:7,type:"value",subj:"personal"},{gap:7,type:"offer",subj:"benefit"}]}}
+});
+const offerish=e=>e.type==="offer"||e.type==="urgency";
+const PROBLEMS=[
+ {id:"popup",area:"Pop-up offer",what:"The pop-up shows 15% off the moment people land, so it pulls in deal-seekers who cancel early.",
+  apply:G=>{G.cfg.popup.offer="pct15";G.cfg.popup.timing="immediate"},
+  fixed:G=>G.cfg.popup.on&&G.cfg.popup.offer!=="pct15"&&G.cfg.popup.timing!=="immediate"},
+ {id:"lead",area:"Lead magnet routing",what:"Quiz sign-ups skip the nurture sequence and go straight onto the main list.",
+  apply:G=>{G.cfg.lead.dest="list"},
+  fixed:G=>G.cfg.lead.dest!=="list"&&G.seqs[G.cfg.lead.dest].emails.length>=3&&!offerish(G.seqs[G.cfg.lead.dest].emails[0])},
+ {id:"welcome",area:"Welcome sequence",what:"The pop-up welcome is three offers in three days, which burns trust and drives unsubscribes.",
+  apply:G=>{G.seqs.welcome={discount:15,emails:[{gap:0,type:"offer",subj:"benefit"},{gap:1,type:"offer",subj:"plain"},{gap:1,type:"urgency",subj:"plain"}]}},
+  fixed:G=>{const e=G.seqs.welcome.emails;return e.length>=3&&e.slice(1).every(x=>x.gap>=2)&&e.filter(offerish).length<=e.length/2}},
+ {id:"onboard",area:"New customer onboarding",what:"There is no onboarding, so new customers hear nothing useful after buying and month 1 to 3 churn is high.",
+  apply:G=>{G.seqs.onboard={discount:0,emails:[]}},
+  fixed:G=>onboardQ(G.seqs.onboard)<=.92},
+ {id:"freq",area:"Campaign frequency",what:"Five campaigns a week, so fatigue moves engaged readers to at-risk and unsubscribes climb.",
+  apply:G=>{G.cfg.camp.perWeek=5},
+  fixed:G=>G.cfg.camp.perWeek<=3},
+ {id:"lapsed",area:"List hygiene",what:"Campaigns go to everyone, including people who haven't opened in months, with no sunset rule, so complaints rise and inbox placement falls.",
+  apply:G=>{G.cfg.camp.audience="all";G.cfg.sunset="off"},
+  fixed:G=>G.cfg.camp.audience!=="all"||G.cfg.sunset!=="off"},
+ {id:"promo",area:"Campaign mix",what:"Campaigns are mostly 25%-off promos, which trains the list to wait for a code and lifts early churn.",
+  apply:G=>{Object.assign(G.cfg.camp,{value:10,product:20,promo:70,discount:25})},
+  fixed:G=>{const c=G.cfg.camp,t=c.value+c.product+c.promo||1;return c.promo/t<=.45&&c.discount<=20}},
+ {id:"cancel",area:"Cancellation flow",what:"Nothing stands between a customer and the cancel button: no pause, no skip, no save offer and no renewal reminder.",
+  apply:G=>{G.cfg.pause=false;G.cfg.saveOffer="none";G.cfg.preRenewal=false},
+  fixed:G=>G.cfg.pause||G.cfg.saveOffer!=="none"||G.cfg.preRenewal},
+ {id:"winback",area:"Win-back",what:"There is no win-back sequence, so cancelled customers are never asked back.",
+  apply:G=>{G.seqs.winback={discount:20,emails:[]}},
+  fixed:G=>G.seqs.winback.emails.length>=1}
+];
+function healthyBase(G){const h=HEALTHY();G.cfg=h.cfg;G.seqs=h.seqs;G.list={eng:20000,risk:8000,lapsed:9000,ds:.2,intent:1};G.subs=[900,800,720,2100,6000];G.dsc=.2;G.rep=92}
+function turnaroundSetup(G){
+ G.cfg={popup:{on:true,offer:"pct15",timing:"immediate",dest:"list"},lead:{on:true,type:"guide",dest:"welcome"},doi:false,sunset:"off",
+  camp:{perWeek:5,value:0,product:20,promo:80,audience:"all",discount:25,subj:"curiosity"},pause:false,saveOffer:"discount",preRenewal:false};
+ G.seqs={welcome:{discount:20,emails:[{gap:0,type:"offer",subj:"curiosity"},{gap:1,type:"urgency",subj:"curiosity"},{gap:1,type:"urgency",subj:"plain"},{gap:1,type:"offer",subj:"curiosity"}]},
+  lead:{discount:10,emails:[]},onboard:{discount:0,emails:[{gap:3,type:"upsell",subj:"curiosity"},{gap:4,type:"upsell",subj:"plain"}]},winback:{discount:40,emails:[{gap:2,type:"offer",subj:"plain"},{gap:2,type:"urgency",subj:"plain"}]}};
+ G.list={eng:9000,risk:11000,lapsed:31000,ds:.5,intent:.75};G.subs=[900,750,620,2000,5700];G.dsc=.45;G.rep=82;
+}
+function pickProblems(G){const ids=PROBLEMS.map(p=>p.id).sort(()=>Math.random()-.5),pick=[];for(const id of ids){if(pick.length>=3)break;if(id==="freq"&&pick.includes("lapsed")||id==="lapsed"&&pick.includes("freq"))continue;pick.push(id)}return pick}
+
+const LMISSIONS=[
+ {id:"L1",title:"Leads that never buy",weeks:10,brief:"Rooted launched a free 'Perimenopause symptom guide' three months ago. It brings in hundreds of sign-ups a month, but the founder says hardly any of them ever buy. Find out why, and fix it. You'll need to dig into the acquisition and sequence data first.",goal:"Lead-magnet sign-ups from weeks 3 to 6 buy within 30 days at 2% or more",check:G=>{const v=leadConv(G,3,6);return {ok:v>=.02,val:"Lead-magnet 30-day buyers (weeks 3 to 6 sign-ups): "+pct(v),now:v,fmt:x=>pct(x),target:.02}}},
+ {id:"L2",title:"Win the quarter",weeks:13,brief:"The founder wants MRR growing again this quarter. You've inherited a promo-heavy setup: an instant 15%-off pop-up, a welcome sequence that's three offers in three days, three campaigns a week to everyone, and nothing at all for new customers after they buy. Prioritise.",goal:"MRR up 6% on week 0 by week 13, with spam complaints at or below 0.1% over the last 4 weeks",check:G=>{const r=G.rows,m0=r[0].mrr,v=r.at(-1).mrr/m0-1,c=avgLast(r,"complaint",4);return {ok:v>=.06&&c<=.001,val:`MRR ${v>=0?"+":""}${(v*100).toFixed(1)}% · complaints ${pct(c,3)}`,now:v,fmt:x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%",target:.06}}},
+ {id:"L3",title:"Year one",weeks:52,brief:"You've just joined Rooted as Head of CRM. You have a year. The board wants MRR up 30%, churn under control and a healthy sender reputation by the end of it. Plan, test and build in the right order.",goal:"By week 52: MRR up 30%, monthly churn at or below 8% (4-week average) and inbox placement at or above 90%",check:G=>{const r=G.rows,v=r.at(-1).mrr/r[0].mrr-1,ch=avgLast(r,"churn",4),ib=r.at(-1).inbox;return {ok:v>=.3&&ch<=.08&&ib>=.9,val:`MRR ${v>=0?"+":""}${(v*100).toFixed(1)}% · churn ${pct(ch)} · inbox ${pct(ib)}`,now:v,fmt:x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%",target:.3}}},
+ {id:"L4",title:"The turnaround",weeks:26,brief:"You've replaced Rooted's last CRM manager, who left suddenly. Their handover note says: 'Promos are what drive revenue here, so I sent more of them. Open rates were dipping, so I switched to curiosity subject lines. Everything runs on autopilot.' MRR has started slipping, and a customer has forwarded a complaint that our emails land in spam. Work out what was broken and what was actually working, decide what to fix first, and turn it around.",goal:"By week 26: inbox placement at or above 90%, spam complaints at or below 0.1% (4-week average) and MRR up at least 3% on week 0",check:G=>{const r=G.rows,v=r.at(-1).mrr/r[0].mrr-1,ib=r.at(-1).inbox,c=avgLast(r,"complaint",4);return {ok:ib>=.9&&c<=.001&&v>=.03,val:`Inbox ${pct(ib)} · complaints ${pct(c,3)} · MRR ${v>=0?"+":""}${(v*100).toFixed(1)}%`,now:v,fmt:x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%",target:.03}},setup:turnaroundSetup},
+ {id:"L5",title:"Health check",weeks:16,diag:true,brief:"The founder thinks Rooted's CRM is 'mostly fine, but something's off'. Most of the setup is good. Three areas are underperforming, and they're different every time you start this mission. Compare the data with the benchmarks on the Overview tab to find them, lock in your diagnosis, then fix them without breaking what already works.",goal:"By week 16: all three weak areas fixed, nothing that was working broken, and MRR no more than 3% below week 0",check:G=>{const h=G.hidden||[],f=h.filter(id=>PROBLEMS.find(p=>p.id===id).fixed(G)).length,br=PROBLEMS.filter(p=>!h.includes(p.id)&&!p.fixed(G)),dg=G.diagnosis,d=(dg||[]).filter(x=>h.includes(x)).length,v=G.rows.at(-1).mrr/G.rows[0].mrr-1;return {ok:f===h.length&&!br.length&&v>=-.03,val:`Fixed ${f} of ${h.length} weak areas${br.length?` · broke ${br.length} healthy area${br.length>1?"s":""} (${br.map(p=>p.area.toLowerCase()).join(", ")})`:""} · diagnosis ${dg?`${d} of ${h.length} right`:"not locked in"} · MRR ${v>=0?"+":""}${(v*100).toFixed(1)}%`,now:f,fmt:x=>x+" of "+h.length,target:h.length}},setup:G=>{healthyBase(G);G.hidden=pickProblems(G);G.hidden.forEach(id=>PROBLEMS.find(p=>p.id===id).apply(G))}},
+ {id:"L6",title:"Black Friday",weeks:12,brief:"Black Friday is in week 8. Last year's plan is still saved: 40% off, five emails to the whole list in sale week, and the code open to existing subscribers too. It made a big week, but the founder thinks it hurt afterwards. Set the Black Friday plan on the Campaigns tab (it locks when the sale starts) and get the rest of the setup ready.",goal:"Sale week: at least 2.5x a normal week's new subscribers, revenue no lower than a normal week, spam complaints at or below 0.1%. By week 12: MRR up at least 2.5% on week 0 and monthly churn at or below 7.5% (4-week average)",check:G=>{const r=G.rows,bw=G.bf.week,b=r[bw],nx=b?b.first/r[0].first:0,sr=b?b.rev/r[0].rev:0,v=r.at(-1).mrr/r[0].mrr-1,ch=avgLast(r,"churn",4);return {ok:!!b&&nx>=2.5&&sr>=1&&b.complaint<=.001&&v>=.025&&ch<=.075,val:`Sale week ${b?`${nx.toFixed(1)}x new subscribers, ${sr.toFixed(2)}x revenue, complaints ${pct(b.complaint,3)}`:"not yet"} · MRR ${v>=0?"+":""}${(v*100).toFixed(1)}% · churn ${pct(ch)}`,now:v,fmt:x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%",target:.025}},setup:G=>{healthyBase(G);G.bf={week:8,plan:{disc:40,sends:5,aud:"all",existing:true}}}},
+ {id:"L7",title:"Prove it with tests",weeks:16,brief:"The founder has been burned by 'best practice' before and won't believe a change works without evidence. Rooted's setup has plenty of room to improve, but every claim you make needs a test behind it. Run A/B tests, give them enough data, and make the right call on each one. The founder won't accept any test you end below 95% confidence.",goal:"By week 16: at least 3 A/B tests ended at 95% confidence or more with the right call (roll out B only when it won), covering at least two different areas, no test ended below 95%, and MRR up at least 4% on week 0",check:G=>{const done=G.tests.filter(t=>t.status==="done"),good=done.filter(t=>t.conf>=.95&&t.correct),areas=new Set(good.map(t=>t.kind)).size,early=done.filter(t=>!(t.conf>=.95)).length,v=G.rows.at(-1).mrr/G.rows[0].mrr-1;return {ok:good.length>=3&&areas>=2&&!early&&v>=.04,val:`${good.length} of 3 tests called right at 95%+ · ${areas} area${areas===1?"":"s"}${early?` · ${early} ended below 95%`:""} · MRR ${v>=0?"+":""}${(v*100).toFixed(1)}%`,now:good,fmt:x=>x+" of 3",target:3}}},
+ {id:"L8",title:"Half the team",weeks:16,brief:"Budget cuts: your developer has moved to the product team, so you get 1.5 build days a week instead of 3. Rooted's setup is promo-heavy with gaps everywhere (an instant 15%-off pop-up, three offers in three days for new sign-ups, campaigns to everyone, nothing for new customers, a lead magnet going nowhere). You can't fix it all. Choose.",goal:"By week 16: MRR up at least 7% on week 0, with spam complaints at or below 0.1% (4-week average)",check:G=>{const r=G.rows,v=r.at(-1).mrr/r[0].mrr-1,c=avgLast(r,"complaint",4);return {ok:v>=.07&&c<=.001,val:`MRR ${v>=0?"+":""}${(v*100).toFixed(1)}% · complaints ${pct(c,3)}`,now:v,fmt:x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%",target:.07}},setup:G=>{G.cap=1.5}},
+ {id:"L9",title:"The month-one cliff",weeks:12,brief:"Acquisition looks great: an instant 15%-off pop-up and promo-heavy campaigns bring in plenty of new subscribers. But a third of them leave within their first month, and the founder wants to know why before spending more on ads. Fix first-month retention without killing the sign-ups.",goal:"By week 12: month-1 churn at or below 20% (4-week average) while new subscribers stay at 85% or more of week 0's (4-week average)",check:G=>{const r=G.rows,c1=avgLast(r,"ch0",4),f=avgLast(r,"first",4)/r[0].first;return {ok:c1<=.2&&f>=.85,val:`Month-1 churn ${pct(c1)} · new subscribers ${pct(f,0)} of week 0`,now:c1,fmt:x=>pct(x),target:.2}},setup:G=>{G.cfg.popup={on:true,offer:"pct15",timing:"immediate",dest:"welcome"};G.cfg.camp={perWeek:3,value:10,product:20,promo:70,audience:"warm",discount:25,subj:"benefit"};G.cfg.sunset="180";G.seqs.welcome={discount:20,emails:[{gap:0,type:"offer",subj:"benefit"},{gap:1,type:"urgency",subj:"plain"},{gap:2,type:"offer",subj:"benefit"}]};G.seqs.onboard={discount:0,emails:[{gap:2,type:"upsell",subj:"benefit"},{gap:5,type:"upsell",subj:"plain"}]};G.list.ds=.55;G.list.intent=.9;G.dsc=.55;G.subs=[1200,800,600,1300,2600]}},
+ {id:"LS",title:"Sandbox",weeks:52,brief:"Rooted as it is today, with no goal. Explore the data, run tests and see how changes play out over a year.",goal:null,check:null}
+];
+function avgLast(rows,k,n){const s=rows.slice(-n);return s.reduce((a,r)=>a+r[k],0)/s.length}
+function leadConv(G,a,b){let n=0,o=0;for(let w=a;w<=b;w++){const c=G.coh.lead[w];if(c){n+=c.n;o+=c.o}}return n?o/n:0}
+function lifeNew(mid){
+ const G=lifeBlank();G.mission=mid;
+ const MM=LMISSIONS.find(m=>m.id===mid);if(MM&&MM.setup)MM.setup(G);
+ for(let i=0;i<10;i++)lifeWeek(G);
+ const last=G.rows.at(-1);
+ G.week=0;G.rows=[{...last,w:0}];G.log=[];G.camplog=[];G.sstats={};G.coh={popup:{},lead:{},footer:{}};G.src={popup:{seen:0,sign:0},lead:{seen:0,sign:0},footer:{seen:0,sign:0}};G.srcW=[];G.reasons={notice:0,price:0,much:0,other:0};
+ G.pipe.forEach(c=>{c.w=-1;c.next-=70});G.recent=[];
+ for(const k in G.since)G.since[k]=0;
+ G.start={cfg:dc(G.cfg),seqs:dc(G.seqs)};
+ return G;
+}
+/* ===================== END LIFECYCLE ENGINE ===================== */
+
+/* ===================== LIFECYCLE UI ===================== */
+let LV={run:null,tab:"overview",seq:"welcome",draft:{}};
+const SRC_NAME={popup:"Offer pop-up",lead:"Lead magnet",footer:"Footer form"};
+const OFFER_NAME={none:"Newsletter only, no offer",pct10:"10% off first box",pct15:"15% off first box",freeship:"Free shipping",gift:"Free gift with first box"};
+const TIMING_NAME={immediate:"Straight away",delay:"After 10 seconds",scroll:"Half-way down the page",exit:"On exit intent"};
+const LEAD_NAME={guide:"Symptom guide (PDF)",mealplan:"Hormone-friendly meal plan",quiz:"Symptom quiz with results"};
+const DEST_NAME={welcome:"Pop-up welcome sequence",lead:"Lead magnet sequence",list:"Main list only"};
+const SEQ_NAME={welcome:"Pop-up welcome",lead:"Lead magnet nurture",onboard:"New customer onboarding",winback:"Win-back"};
+const SEQ_DESC={welcome:"Sent to people who sign up through the offer pop-up.",lead:"Sent to lead-magnet sign-ups, but only if the lead magnet is routed here.",onboard:"Sent to every new subscriber after their first order. Measured by retention, not sales.",winback:"Sent to customers after they cancel."};
+const PTYPES=[["value","Value / teaching"],["story","Founder or customer story"],["proof","Reviews and proof"],["offer","Offer"],["urgency","Offer ending soon"]];
+const CTYPES=[["education","How to get results"],["checkin","Check-in"],["story","Customer story"],["upsell","Add-on offer"]];
+const SUBJ=[["plain","Plain"],["curiosity","Curiosity"],["benefit","Benefit-led"],["personal","Personal"]];
+const AUD_NAME={all:"Everyone on the list",warm:"Engaged and at-risk (skip lapsed)",engaged:"Engaged only (opened in last 30 days)"};
+const SAVE_NAME={none:"No save offer",pause:"Offer to pause",skip:"Offer to skip next box",discount:"20% off next 3 boxes"};
+const SUNSET_NAME={off:"Mail everyone",180:"Suppress half of lapsed (180 days)",90:"Suppress all lapsed (90 days)"};
+const CFG_COST={"popup.offer":.5,"popup.timing":.5,"popup.dest":.5,"popup.on":.5,"lead.type":3,"lead.dest":.5,"lead.on":.5,"doi":1,"sunset":1,"pause":3,"saveOffer":1,"preRenewal":1};
+const opts=(list,v)=>{let l=list;if(v!=null&&v!==""&&!list.some(([k])=>String(k)===String(v))){const t=list.find(([k,n])=>String(n).includes(String(k)));const lab=t?String(t[1]).replace(String(t[0]),String(v)):String(v);l=[...list,[v,lab]];if(!isNaN(+v)&&list.every(([k])=>!isNaN(+k)))l.sort((a,b)=>+a[0]-+b[0]);}return l.map(([k,n])=>`<option value="${k}" ${String(k)===String(v)?"selected":""}>${esc(n)}</option>`).join("")};
+const objOpts=(o,v)=>opts(Object.entries(o),v);
+const fmtD=x=>(Math.round(x*100)/100).toString().replace(/\.0+$/,"");
+function seqCost(cur,dr){let c=0;if(!cur.emails.length&&dr.emails.length)c+=1;dr.emails.forEach((e,i)=>{const o=cur.emails[i];if(!o)c+=.5;else if(o.gap!==e.gap||o.type!==e.type||o.subj!==e.subj)c+=.25});if(cur.discount!==dr.discount)c+=.25;return c}
+function pend(G,path){const q=[...G.queue].reverse().find(q=>q.patch.kind==="cfg"&&q.patch.path===path);return q?q.patch.value:undefined}
+function cfgVal(G,path){const p=pend(G,path);return p!==undefined?p:path.split(".").reduce((o,k)=>o[k],G.cfg)}
+function eta(G,i){let c=0;for(let j=0;j<=i;j++)c+=G.queue[j].left;return G.week+Math.max(1,Math.ceil(c/(G.cap||LIFE.cap)-1e-9))}
+function saveLife(){LV.run.d=Date.now();LV.run.week=LV.run.G.week;saveRun(LV.run)}
+function lq(label,cost,patch){const G=LV.run.G;G.queue.push({label,cost,left:cost,patch,qw:G.week});G.log.push({w:G.week,t:`Queued: ${label} (${fmtD(cost)} day${cost===1?"":"s"})`});saveLife();renderLife()}
+function startLife(mid,surp){const G=lifeNew(mid);if(surp){const MM=LMISSIONS.find(m=>m.id===mid);G.surpOn=true;G.surp=pickSurprises(G,MM.weeks)}const run={kind:"life",id:"l"+Date.now(),d:Date.now(),biz:"rooted",mission:mid,G,chat:[],done:false,week:0,surp:!!surp};LV={run,tab:"overview",seq:"welcome",draft:{}};saveRun(run);renderLife();show("life")}
+function openLifeRun(run){LV={run,tab:"overview",seq:"welcome",draft:{}};cur={run};renderLife();show("life")}
+function lifeAdvance(n){
+ const G=LV.run.G,M=LMISSIONS.find(m=>m.id===LV.run.mission);
+ for(let i=0;i<n&&G.week<M.weeks;i++)lifeWeek(G);
+ if(G.week>=M.weeks&&M.check){const c=M.check(G);LV.run.ok=c.ok;LV.run.goalVal=c.val}
+ if(G.week>=M.weeks&&!M.check)LV.run.ok=null;
+ saveLife();renderLife();window.scrollTo(0,0);
+}
+function last4(G,f){const r=G.rows.slice(-4);return r.reduce((a,x)=>a+f(x),0)}
+function cohortRate(G,src){let n=0,o=0;for(let w=1;w<=G.week-4;w++){const c=G.coh[src][w];if(c){n+=c.n;o+=c.o}}return n?o/n:null}
+function lifeTile(l,v,d,cls){return `<div class="tile"><span class="l">${l}</span><span class="v">${v}</span>${d?`<span class="d ${cls||"flat"}">${d}</span>`:""}</div>`}
+function renderLife(){
+ const run=LV.run,G=run.G,M=LMISSIONS.find(m=>m.id===run.mission),H=M.weeks,done=G.week>=H;
+ const c=M.check?M.check(G):null;
+ const qDays=G.queue.reduce((a,q)=>a+q.left,0);
+ const tabs=[["overview","Overview"],["acq","Acquisition"],["seq","Sequences"],["camp","Campaigns"],["cust","Customers"],["tests","A/B tests"],["changes",`Build queue${G.queue.length?" ("+G.queue.length+")":""}`]];
+ $("v-life").innerHTML=`<div class="top"><div><div class="eyebrow">Rooted · Lifecycle mission${G.surpOn?" · Surprise mode":""}</div><h1>${esc(M.title)}</h1></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-home>All missions</button></div></div>
+ ${G.week===0?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>The situation</h3><p>${esc(M.brief)}</p><p class="muted" style="font-size:14px">Each week your team has ${(G.cap||LIFE.cap)} days to build things. Changes join the build queue and go live when the team gets to them. Campaign plans change straight away. Advance a week at a time, check the data, and adjust as you go.</p>${G.surpOn?`<p class="muted" style="font-size:14px">Surprise mode is on. Things will happen during this run that you don't control. Some you'll hear about from colleagues; others will only show up in the data.</p>`:""}</div>`:""}
+ ${(G.inbox||[]).filter(x=>x.w===G.week).map(x=>`<div class="card" style="display:flex;flex-direction:column;gap:6px;border-color:var(--accent)"><div class="eyebrow">New message · week ${x.w}</div><p><b>${esc(x.from)}:</b> ${esc(x.text)}</p></div>`).join("")}
+ ${M.goal?`<div class="goal"><b>Goal</b><span>${esc(M.goal)}</span><span class="muted" style="font-size:13.5px">${G.week?`Now: ${esc(c.val)}`:"Starting point shown in the dashboards below."}</span></div>`:""}
+ ${done?`<div class="banner ${M.check?(run.ok?"ok":"no"):"ok"}"><div style="flex:1"><div class="big">${M.check?(run.ok?"Mission complete":"Not there yet"):"Year complete"}</div><div>${esc(run.goalVal||"")}</div></div>${SAMPLE?`<button class="btn primary" id="lifeCoach">${run.chat.length?"Continue the debrief":"Debrief with Sam →"}</button>`:""}</div>`:""}
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:4">
+  <div><div style="font-family:var(--display);font-weight:800;font-size:20px">Week ${G.week} <span class="muted" style="font-weight:600;font-size:15px">of ${H}</span></div><div class="muted" style="font-size:13px">${G.bf&&G.week<G.bf.week?`Black Friday ${G.bf.week-G.week===1?"next week":"in "+(G.bf.week-G.week)+" weeks"} · `:""}Team: ${(G.cap||LIFE.cap)} days a week · ${qDays?`${fmtD(qDays)} days queued`:"queue empty"}</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${done?"":`<button class="btn" id="adv1">Advance 1 week</button><button class="btn primary" id="adv4">Advance ${Math.min(4,H-G.week)} weeks</button>`}</div></div>
+ <div class="seg" id="lifeTabs" style="background:var(--panel);border:1px solid var(--line)">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${LV.tab===k?"on":""}">${n}</button>`).join("")}</div>
+ <div id="lifeBody" style="display:flex;flex-direction:column;gap:14px"></div>`;
+ $("v-life").querySelector("[data-home]").onclick=()=>{renderHome();show("home")};
+ if($("adv1")){$("adv1").onclick=()=>lifeAdvance(1);$("adv4").onclick=()=>lifeAdvance(4)}
+ if($("lifeCoach"))$("lifeCoach").onclick=()=>{cur={run};openCoach(run)};
+ $("lifeTabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b){LV.tab=b.dataset.tab;renderLife()}};
+ ({overview:lOverview,acq:lAcq,seq:lSeq,camp:lCamp,cust:lCust,tests:lTests,changes:lChanges})[LV.tab](G,M);
+}
+function lOverview(G,M){
+ const r=G.rows,L=r.at(-1),F=r[0],P=r.length>1?r.at(-2):F;
+ const ch4=avgLast(r,"churn",4),sg=x=>x.sign.popup+x.sign.lead+x.sign.footer;
+ const dlt=(a,b,up=true,f=x=>(x>=0?"+":"")+(x*100).toFixed(1)+"%")=>{const v=b?a/b-1:0;return [f(v)+" vs week 0",Math.abs(v)<.003?"flat":(v>0)===up?"up":"down"]};
+ const t1=dlt(L.mrr,F.mrr),t2=dlt(L.S,F.S);
+ $("lifeBody").innerHTML=`${M.diag?diagHTML(G,M):""}<div class="tiles">
+ ${lifeTile("MRR",gbp(L.mrr),...t1)}${lifeTile("Active subscribers",num(L.S),...t2)}
+ ${lifeTile("New subscribers last week",num(L.first),`week 0: ${num(F.first)}`)}${lifeTile("Monthly churn (4-week avg)",pct(ch4),`week 0: ${pct(F.churn)}`)}
+ ${lifeTile("Sign-ups last week",num(sg(L)),`week 0: ${num(sg(F))}`)}${lifeTile("Email list",num(L.list),`${pct(L.eng/L.list,0)} engaged`)}
+ ${lifeTile("Inbox placement",pct(L.inbox),`week 0: ${pct(F.inbox)}`)}${lifeTile("Spam complaints",pct(L.complaint,3),"per send, last week",L.complaint>.001?"down":"flat")}</div>
+ <div class="charts">${[["mrr","MRR",gbp],["first","New subscribers per week",num],["churn","Monthly churn rate",x=>pct(x)],["sg","Sign-ups per week",num],["inbox","Inbox placement",x=>pct(x)],["complaint","Spam complaints per send",x=>pct(x,3)]].map(([k,l])=>`<div class="chart" data-lk="${k}"><h4>${l}</h4><div class="cv"></div></div>`).join("")}</div>
+ ${G.surpOn&&G.week>=M.weeks?surpReveal(G):""}${(G.inbox||[]).length?`<div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Messages</h3>${[...G.inbox].reverse().map(x=>`<div class="ev"><span class="m">W${x.w}</span><span><b>${esc(x.from)}:</b> ${esc(x.text)}</span></div>`).join("")}</div>`:""}
+ <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Recent activity</h3>${G.log.length?G.log.slice(-8).reverse().map(l=>`<div class="ev"><span class="m">W${l.w}</span><span>${esc(l.t)}</span></div>`).join(""):`<p class="muted">Nothing yet. Explore the tabs, queue changes, then advance.</p>`}</div>`;
+ const fm={mrr:gbp,first:num,churn:x=>pct(x),sg:num,inbox:x=>pct(x),complaint:x=>pct(x,3)};
+ const rows=r.map(x=>({...x,sg:sg(x)}));
+ $("lifeBody").querySelectorAll(".chart").forEach(el=>lineOne(el,rows,el.dataset.lk,fm[el.dataset.lk]));
+ if(M.diag)wireDiag(G);
+}
+const BENCH=[
+ ["Inbox placement","90% or higher"],
+ ["Spam complaints","under 0.08% per send (0.1% is the danger line)"],
+ ["Campaign open rate","30% or higher"],
+ ["Campaigns per week","2 to 3 for a subscription brand"],
+ ["Campaign mix","no more than 40% promos, discounts of 10 to 15%"],
+ ["Engaged share of the list","55% or higher"],
+ ["Pop-up opt-in","3 to 5% of visitors, with deal seekers under 40% of sign-ups"],
+ ["Lead magnet sign-ups buying within 30 days","2% or higher"],
+ ["Welcome or nurture unsubscribes","under 0.5% per email on average"],
+ ["Monthly churn","under 6% overall, under 18% in month 1"],
+ ["Cancellation flow","a pause, skip or save offer keeps 10 to 20% of people who try to cancel"],
+ ["Win-back","every cancelled customer gets at least one email asking them back"]
+];
+function diagHTML(G,M){
+ const done=G.week>=M.weeks,h=G.hidden||[],dg=G.diagnosis;
+ const bench=`<details class="card"><summary style="cursor:pointer;font-family:var(--display);font-weight:700">Benchmarks for a subscription brand like Rooted</summary><div class="tablewrap" style="margin-top:10px"><table><tbody>${BENCH.map(([a,b])=>`<tr><td style="font-family:var(--body)">${a}</td><td style="font-family:var(--body)">${b}</td></tr>`).join("")}</tbody></table></div></details>`;
+ if(done){
+  const wrong=(dg||[]).filter(x=>!h.includes(x)),broke=PROBLEMS.filter(p=>!h.includes(p.id)&&!p.fixed(G));
+  return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>What was actually wrong</h3>${h.map(id=>{const p=PROBLEMS.find(x=>x.id===id),fx=p.fixed(G),dd=(dg||[]).includes(id);return `<div style="border-top:1px solid var(--line);padding-top:8px"><b>${esc(p.area)}</b><p style="font-size:14px;margin:4px 0">${esc(p.what)}</p><span class="pill ${fx?"done":"new"}">${fx?"Fixed":"Not fixed"}</span> <span class="pill ${dd?"done":"tried"}">${dd?"In your diagnosis":"Missed in diagnosis"}</span></div>`}).join("")}
+  ${wrong.length?`<p class="muted" style="font-size:14px">Also in your diagnosis but healthy: ${wrong.map(id=>esc(PROBLEMS.find(p=>p.id===id).area)).join(", ")}.</p>`:""}
+  ${broke.length?`<p style="font-size:14px">Healthy areas that ended up below standard: ${broke.map(p=>esc(p.area)).join(", ")}.</p>`:""}</div>${bench}`;
+ }
+ if(dg)return `<div class="card" style="display:flex;flex-direction:column;gap:6px"><h3>Your diagnosis</h3><p>Locked in at week ${G.diagW}: ${dg.map(id=>esc(PROBLEMS.find(p=>p.id===id).area)).join(", ")}.</p><p class="muted" style="font-size:13.5px">You'll see what was really wrong at the end of week ${M.weeks}.</p></div>${bench}`;
+ return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Your diagnosis</h3><p class="muted" style="font-size:14px">Pick the three areas you think are underperforming. Lock it in whenever you're ready (earlier scores better in the debrief); it can't be changed afterwards.</p>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px">${PROBLEMS.map(p=>`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-dg="${p.id}"> ${esc(p.area)}</label>`).join("")}</div>
+ <div><button class="btn primary" id="dgLock" disabled>Lock in diagnosis</button></div></div>${bench}`;
+}
+function wireDiag(G){
+ const b=$("dgLock");if(!b)return;
+ const boxes=[...$("lifeBody").querySelectorAll("[data-dg]")];
+ boxes.forEach(x=>x.onchange=()=>{const n=boxes.filter(y=>y.checked).length;b.disabled=n!==3;b.textContent=n===3?"Lock in diagnosis":`Lock in diagnosis (${n} of 3 picked)`});
+ b.onclick=()=>{const pick=boxes.filter(y=>y.checked).map(y=>y.dataset.dg);if(pick.length!==3)return;G.diagnosis=pick;G.diagW=G.week;G.log.push({w:G.week,t:"Diagnosis locked in: "+pick.map(id=>PROBLEMS.find(p=>p.id===id).area).join(", ")});saveLife();renderLife()};
+}
+
+function surpResp(G,ev){const S=SURPRISES.find(s=>s.id===ev.id);if(ev.id==="flow")return ev.fixedW?{w:ev.fixedW,t:"Sequence rebuilt or re-routed (went live)"}:null;const from=ev.m??ev.s,l=G.log.find(l=>l.w>=from&&S.rel&&S.rel.test(l.t)&&!/^(Went live|Cancelled|Test ended)/.test(l.t));return l?{w:l.w,t:l.t}:null}
+function surpWhat(ev){const S=SURPRISES.find(s=>s.id===ev.id);return S.what.replace("{s}",ev.s).replace("{e}",ev.e).replace("{seq}",ev.seq?SEQ_NAME[ev.seq].toLowerCase():"")}
+function surpReveal(G){return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>What happened this run</h3>${(G.surp||[]).map(ev=>{const S=SURPRISES.find(s=>s.id===ev.id),r=surpResp(G,ev);return `<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:4px"><div><b>${esc(S.title)}</b> <span class="pill ${S.kind==="told"?"tried":"new"}">${S.kind==="told"?"You were told":"Silent"}</span></div><p style="font-size:14px;margin:0">${ev.none?"An ESP update broke a sequence trigger in week "+ev.s+", but nothing was routed into a sequence at the time, so it had no effect.":esc(surpWhat(ev))}</p><p style="font-size:14px;margin:0"><b>Your first related change:</b> ${r?`week ${r.w}${S.kind==="silent"?` (${r.w-ev.s>=0?r.w-ev.s:0} week${r.w-ev.s===1?"":"s"} after it started)`:""}: ${esc(r.t)}`:"none"}</p><p class="muted" style="font-size:13.5px;margin:0">A strong response: ${esc(S.strong)}</p></div>`}).join("")}</div>`}
+function lineOne(el,rows,k,f){
+ const W=320,H=140,ml=50,mr=10,mt=8,mb=22,n=rows.length-1;
+ if(n<1){el.querySelector(".cv").innerHTML=`<p class="muted" style="font-size:13px;padding:30px 0;text-align:center">Advance a week to start the trend.</p>`;return}
+ const vals=rows.map(r=>r[k]);let lo=Math.min(...vals),hi=Math.max(...vals);if(hi-lo<Math.abs(hi)*.02){hi+=Math.abs(hi)*.02||.001;lo-=Math.abs(lo)*.02||.001}const pd=(hi-lo)*.12;lo-=pd;hi+=pd;if(lo<0&&Math.min(...vals)>=0)lo=0;
+ const x=i=>ml+(W-ml-mr)*i/n,y=v=>mt+(H-mt-mb)*(1-(v-lo)/(hi-lo));
+ let g="";for(let t=0;t<=3;t++){const v=lo+(hi-lo)*t/3;g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${y(v)+4}" text-anchor="end" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--muted)">${shortF(f(v))}</text>`}
+ const step=Math.max(1,Math.ceil(n/6));for(let i=0;i<=n;i+=step)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono,monospace" fill="var(--muted)">W${rows[i].w}</text>`;
+ g+=`<path d="${rows.map((r,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1)).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n)}" cy="${y(rows[n][k])}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/><line class="hl" x1="0" x2="0" y1="${mt}" y2="${H-mb}" stroke="var(--muted)" opacity="0"/>`;
+ el.querySelector(".cv").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+ const svg=el.querySelector("svg"),hl=svg.querySelector(".hl");let tt=null;
+ const mv=ev=>{const rc=svg.getBoundingClientRect(),sx=(ev.clientX-rc.left)/rc.width*W,i=clamp(Math.round((sx-ml)/((W-ml-mr)/n)),0,n);hl.setAttribute("x1",x(i));hl.setAttribute("x2",x(i));hl.setAttribute("opacity",".6");if(!tt){tt=document.createElement("div");tt.className="tt";el.appendChild(tt)}tt.textContent=`Week ${rows[i].w}: ${f(rows[i][k])}`;tt.style.left=Math.min((x(i)/W)*rc.width+12,el.clientWidth-tt.offsetWidth-6)+"px";tt.style.top="28px"};
+ svg.addEventListener("pointermove",mv);svg.addEventListener("pointerdown",mv);svg.addEventListener("pointerleave",()=>{hl.setAttribute("opacity","0");if(tt){tt.remove();tt=null}});
+}
+const shortF=s=>s.replace(/,(\d{3})$/,"k").replace(/£(\d+),(\d)\d\dk?$/,"£$1.$2k");
+function lAcq(G){
+ const W=G.srcW.slice(-4),sum=(s,k)=>W.reduce((a,x)=>a+x[k][s],0);
+ const dest={popup:G.cfg.popup.on?DEST_NAME[G.cfg.popup.dest]:"Switched off",lead:G.cfg.lead.on?DEST_NAME[G.cfg.lead.dest]:"Switched off",footer:"Main list only"};
+ const ds={popup:LT.popDs[G.cfg.popup.offer],lead:.1,footer:.15};
+ const row=s=>{const se=sum(s,"seen"),si=sum(s,"sign"),cr=cohortRate(G,s);return `<tr><td style="font-family:var(--body)">${SRC_NAME[s]}${s==="popup"?`<br><span class="muted" style="font-size:12px">${esc(OFFER_NAME[G.cfg.popup.offer])} · ${esc(TIMING_NAME[G.cfg.popup.timing])}</span>`:s==="lead"?`<br><span class="muted" style="font-size:12px">${esc(LEAD_NAME[G.cfg.lead.type])}</span>`:""}</td><td>${W.length?num(se):"–"}</td><td>${W.length?num(si):"–"}</td><td>${se?pct(si/se,2):"–"}</td><td style="font-family:var(--body);text-align:left;white-space:normal">${esc(dest[s])}</td><td>${cr==null?`<span class="muted">from week 5</span>`:pct(cr,1)}</td><td>${pct(ds[s],0)}</td></tr>`};
+ const pv=k=>cfgVal(G,"popup."+k),lv=k=>cfgVal(G,"lead."+k);
+ const tp=G.tests.find(t=>t.kind==="popup"&&t.status!=="done");
+ $("lifeBody").innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Sign-up sources, last 4 weeks</h3><div class="tablewrap"><table><thead><tr><th>Source</th><th>Shown to</th><th>Sign-ups</th><th>Opt-in rate</th><th style="text-align:left">Goes to</th><th>Bought within 30 days</th><th>Deal seekers</th></tr></thead><tbody>${["popup","lead","footer"].map(row).join("")}</tbody></table></div>
+ <p class="muted" style="font-size:13px">"Bought within 30 days" covers sign-ups at least four weeks old. "Deal seekers" estimates the share who mainly want a discount, and they cancel faster.</p></div>
+ <div class="grid3">
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Offer pop-up</h3>
+  <label>Status<select id="pOn">${opts([["true","On"],["false","Off"]],String(pv("on")))}</select></label>
+  <label>Offer<select id="pOffer">${objOpts(OFFER_NAME,pv("offer"))}</select></label>
+  <label>When it shows<select id="pTime">${objOpts(TIMING_NAME,pv("timing"))}</select></label>
+  <label>Sign-ups go to<select id="pDest">${objOpts(DEST_NAME,pv("dest"))}</select></label>
+  <button class="btn primary" id="pSave">Queue changes</button>
+  <details><summary style="cursor:pointer;font-weight:600">A/B test the pop-up</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${tp?`<p class="muted">A pop-up test is already ${tp.status}. See the A/B tests tab.</p>`:`<p class="muted" style="font-size:13px">Half of visitors see version B. Costs 1 day to set up.</p><label>Version B offer<select id="bOffer">${objOpts(OFFER_NAME,G.cfg.popup.offer)}</select></label><label>Version B timing<select id="bTime">${objOpts(TIMING_NAME,G.cfg.popup.timing)}</select></label><button class="btn" id="pTest">Queue test</button>`}</div></details></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Lead magnet</h3>
+  <label>Status<select id="lOn">${opts([["true","On"],["false","Off"]],String(lv("on")))}</select></label>
+  <label>What it is<select id="lType">${objOpts(LEAD_NAME,lv("type"))}</select></label>
+  <label>Sign-ups go to<select id="lDest">${objOpts(DEST_NAME,lv("dest"))}</select></label>
+  <p class="muted" style="font-size:13px">A new lead magnet takes 3 days to create. Routing changes take half a day. A sequence with no emails sends people straight to the main list.</p>
+  <button class="btn primary" id="lSave">Queue changes</button></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>List rules</h3>
+  <label>Double opt-in<select id="dOi">${opts([["false","Off"],["true","On"]],String(cfgVal(G,"doi")))}</select></label>
+  <label>Sunset<select id="sUn">${objOpts(SUNSET_NAME,cfgVal(G,"sunset"))}</select></label>
+  <p class="muted" style="font-size:13px">Double opt-in: about a quarter fewer sign-ups, better quality, fewer complaints. Sunset: stops campaigns to lapsed people (no open in 90 days).</p>
+  <button class="btn primary" id="rSave">Queue changes</button></div></div>`;
+ const q=(pairs,btn)=>{let n=0;for(const [path,val,label] of pairs){if(String(val)!==String(cfgVal(G,path))){lq(label,CFG_COST[path],{kind:"cfg",path,value:val});n++}}lnote(btn,n?`Added ${n} change${n>1?"s":""} to the build queue. ${n>1?"They go":"It goes"} live once the team builds ${n>1?"them":"it"} (see the Build queue tab).`:"Nothing changed.",!n)};
+ $("pSave").onclick=()=>q([["popup.on",$("pOn").value==="true",`Pop-up ${$("pOn").value==="true"?"on":"off"}`],["popup.offer",$("pOffer").value,`Pop-up offer: ${OFFER_NAME[$("pOffer").value]}`],["popup.timing",$("pTime").value,`Pop-up timing: ${TIMING_NAME[$("pTime").value]}`],["popup.dest",$("pDest").value,`Pop-up sign-ups go to: ${DEST_NAME[$("pDest").value]}`]],"pSave");
+ $("lSave").onclick=()=>q([["lead.on",$("lOn").value==="true",`Lead magnet ${$("lOn").value==="true"?"on":"off"}`],["lead.type",$("lType").value,`New lead magnet: ${LEAD_NAME[$("lType").value]}`],["lead.dest",$("lDest").value,`Lead magnet sign-ups go to: ${DEST_NAME[$("lDest").value]}`]],"lSave");
+ $("rSave").onclick=()=>q([["doi",$("dOi").value==="true",`Double opt-in ${$("dOi").value==="true"?"on":"off"}`],["sunset",$("sUn").value,`Sunset: ${SUNSET_NAME[$("sUn").value]}`]],"rSave");
+ if($("pTest"))$("pTest").onclick=()=>{const B={offer:$("bOffer").value,timing:$("bTime").value};if(B.offer===G.cfg.popup.offer&&B.timing===G.cfg.popup.timing){toast("Version B must differ from the live pop-up.");return}const id="t"+(++G.tid);G.tests.push({id,kind:"popup",B,status:"queued",a:{n:0,x:0},b:{n:0,x:0},label:`Pop-up: ${OFFER_NAME[G.cfg.popup.offer]}, ${TIMING_NAME[G.cfg.popup.timing].toLowerCase()} vs ${OFFER_NAME[B.offer]}, ${TIMING_NAME[B.timing].toLowerCase()}`,metric:"Sign-ups per visitor"});lq("A/B test: pop-up",1,{kind:"test",tid:id})};
+}
+function lnote(id,t,bad){const b=$(id);if(!b){toast(t);return}const w=b.parentNode,p=[...w.children].every(c=>c.tagName==="BUTTON")?w:b;const old=p.parentNode.querySelector(":scope > .lnote");if(old)old.remove();const s=document.createElement("p");s.className="lnote";s.setAttribute("role","status");s.style.cssText=`margin:0;padding:8px 10px;border-radius:8px;font-size:14px;border:1px solid ${bad?"var(--bad)":"var(--good)"};color:var(--ink);background:var(--panel2)`;s.textContent=(bad?"":"✓ ")+t;p.insertAdjacentElement("afterend",s)}
+function toast(t){const d=document.createElement("div");d.className="tt";d.style.position="fixed";d.style.left="50%";d.style.bottom="calc(24px + env(safe-area-inset-bottom,0px))";d.style.transform="translateX(-50%)";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function seqTable(G,id,v){
+ const s=G.sstats[id+":"+v]||[],seq=v==="A"?G.seqs[id]:(G.tests.find(t=>t.kind==="seq"&&t.target===id&&t.status!=="done")||{}).B;
+ if(!seq||!seq.emails.length)return `<p class="muted">No emails in this sequence yet.</p>`;
+ const cust=SEQ_KIND[id]==="customer";let day=0;
+ return `<div class="tablewrap"><table><thead><tr><th>Email</th><th>Day</th><th>Type</th><th>Subject</th><th>Sent</th><th>Open</th><th>Click</th><th>Unsub</th><th>${cust?"Add-on orders":"Orders"}</th><th>Revenue</th></tr></thead><tbody>${seq.emails.map((e,i)=>{day+=e.gap;const x=s[i];const tn=(cust?CTYPES:PTYPES).find(t=>t[0]===e.type);return `<tr><td>${i+1}</td><td>${day}</td><td style="font-family:var(--body)">${esc(tn?tn[1]:e.type)}</td><td style="font-family:var(--body)">${esc(SUBJ.find(t=>t[0]===e.subj)[1])}</td><td>${x?num(x.sent):"–"}</td><td>${x&&x.sent?pct(x.open/x.sent):"–"}</td><td>${x&&x.sent?pct(x.click/x.sent,2):"–"}</td><td>${x&&x.sent?pct(x.unsub/x.sent,2):"–"}</td><td>${x?fmtD(Math.round(x.orders*10)/10):"–"}</td><td>${x?gbp(x.rev):"–"}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+function lSeq(G){
+ const id=LV.seq,cur=G.seqs[id],dr=LV.draft[id]||(LV.draft[id]=dc(cur)),cust=SEQ_KIND[id]==="customer",T=cust?CTYPES:PTYPES;
+ const tr=G.tests.find(t=>t.kind==="seq"&&t.target===id&&t.status!=="done");
+ const inQ=G.queue.some(q=>q.patch.kind==="seq"&&q.patch.id===id);
+ const cost=seqCost(cur,dr);
+ $("lifeBody").innerHTML=`<div class="seg" id="seqPick">${Object.keys(SEQ_NAME).map(k=>`<button data-sq="${k}" class="${k===id?"on":""}">${SEQ_NAME[k]}${G.seqs[k].emails.length?` <small style="opacity:.7">· ${G.seqs[k].emails.length}</small>`:` <small style="opacity:.7">· none</small>`}</button>`).join("")}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${SEQ_NAME[id]}</h3><span class="muted" style="font-size:13px">Stats since week ${G.since[id]}${!cust?` · offer code ${cur.discount}% off`:""}</span></div><p class="muted" style="font-size:14px">${SEQ_DESC[id]}</p>
+ ${tr?`<h3 style="font-size:15px">Version A (live)</h3>`:""}${seqTable(G,id,"A")}${tr?`<h3 style="font-size:15px">Version B (${tr.status})</h3>${seqTable(G,id,"B")}`:""}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>Edit the sequence</h3><span class="muted" style="font-size:13px">${inQ?"A change to this sequence is already in the build queue.":""}</span></div>
+ <p class="muted" style="font-size:13px">New sequence 1 day, each new email half a day, each changed email a quarter of a day. Edits apply to people who join after it goes live.</p>
+ <div id="seqEd" style="display:flex;flex-direction:column;gap:8px">${dr.emails.map((e,i)=>`<div class="lever" style="grid-template-columns:auto repeat(3,minmax(0,1fr)) auto;gap:8px;padding:8px 0"><b style="font-family:var(--mono)">${i+1}</b><label style="font-size:12px">Days after ${i?"previous":"joining"}<input type="number" min="0" max="30" value="${e.gap}" data-i="${i}" data-f="gap" style="width:100%"></label><label style="font-size:12px">Type<select data-i="${i}" data-f="type">${opts(T,e.type)}</select></label><label style="font-size:12px">Subject line<select data-i="${i}" data-f="subj">${opts(SUBJ,e.subj)}</select></label><button class="linkbtn" data-del="${i}" aria-label="Remove email ${i+1}">Remove</button></div>`).join("")||`<p class="muted">No emails. Add one to build this sequence.</p>`}</div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" id="addE">+ Add email</button>${cust?"":`<label style="font-size:13px;display:flex;gap:6px;align-items:center">Offer code<select id="sDisc">${opts([0,5,10,15,20,25].map(x=>[x,x+"% off"]),dr.discount)}</select></label>`}<button class="linkbtn" id="resetD">Reset to live version</button></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="qSeq" ${cost?"":"disabled"}>Queue as the live version (${fmtD(cost)} days)</button>${cur.emails.length&&!tr&&!cust?`<button class="btn" id="tSeq" ${cost?"":"disabled"}>A/B test against live (${fmtD(cost+1)} days)</button>`:""}</div></div>`;
+ $("seqPick").onclick=e=>{const b=e.target.closest("[data-sq]");if(b){LV.seq=b.dataset.sq;renderLife()}};
+ $("seqEd").addEventListener("change",e=>{const t=e.target;if(!t.dataset.f)return;const em=dr.emails[+t.dataset.i];em[t.dataset.f]=t.dataset.f==="gap"?clamp(Math.round(+t.value||0),0,30):t.value;renderLife()});
+ $("seqEd").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(b){dr.emails.splice(+b.dataset.del,1);renderLife()}});
+ $("addE").onclick=()=>{dr.emails.push({gap:dr.emails.length?3:0,type:cust?"education":"value",subj:"benefit"});renderLife()};
+ if($("sDisc"))$("sDisc").onchange=e=>{dr.discount=+e.target.value;renderLife()};
+ $("resetD").onclick=()=>{LV.draft[id]=dc(cur);renderLife()};
+ $("qSeq").onclick=()=>{if(!cost)return;lq(`${SEQ_NAME[id]} sequence: ${dr.emails.length} email${dr.emails.length===1?"":"s"}`,cost,{kind:"seq",id,seq:dc(dr)});LV.draft[id]=null};
+ if($("tSeq"))$("tSeq").onclick=()=>{const tid="t"+(++G.tid);G.tests.push({id:tid,kind:"seq",target:id,B:dc(dr),status:"queued",a:{n:0,x:0,u:0},b:{n:0,x:0,u:0},label:`${SEQ_NAME[id]}: live sequence vs new version`,metric:"Buyers per person entering"});lq(`A/B test: ${SEQ_NAME[id]} sequence`,cost+1,{kind:"test",tid});LV.draft[id]=null};
+}
+function lCamp(G){
+ const cp=G.cfg.camp,L=G.rows.at(-1),log=G.camplog.slice(0,15),wk=G.camplog.filter(c=>c.w>G.week-4);
+ const agg=k=>wk.reduce((a,c)=>a+c[k]*(k==="sent"||k==="orders"||k==="rev"?1:c.sent),0);
+ const sent=agg("sent"),ts=G.tests.find(t=>t.kind==="subj"&&t.status!=="done");
+ const sh=[0,10,20,30,40,50,60,70,80,90,100].map(x=>[x,x+"%"]);
+ $("lifeBody").innerHTML=`<div class="tiles">${lifeTile("Campaigns, last 4 weeks",num(wk.length))}${lifeTile("Emails sent",num(sent))}${lifeTile("Open rate",sent?pct(agg("open")/sent):"–")}${lifeTile("Click rate",sent?pct(agg("click")/sent,2):"–")}${lifeTile("Unsubscribes",sent?pct(agg("unsub")/sent,2):"–")}${lifeTile("Orders from campaigns",num(agg("orders")))}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>List health</h3><div style="display:flex;height:16px;border-radius:99px;overflow:hidden">${[["eng","var(--good)"],["risk","var(--warn)"],["lapsed","var(--bad)"]].map(([k,c])=>`<div style="width:${L[k]/L.list*100}%;background:${c}"></div>`).join("")}</div><div class="legend"><span>Engaged ${num(L.eng)} (opened in 30 days)</span><span>At risk ${num(L.risk)} (30 to 90 days)</span><span>Lapsed ${num(L.lapsed)} (90+ days)</span></div></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Campaign plan</h3><p class="muted" style="font-size:13px">Planning costs no build time. A new plan starts next week.</p>
+ <div class="grid3" style="gap:10px"><label>Campaigns per week<select id="cK">${opts([0,1,2,3,4,5,6,7].map(x=>[x,x]),cp.perWeek)}</select></label><label>Who gets them<select id="cA">${objOpts(AUD_NAME,cp.audience)}</select></label><label>Promo discount<select id="cD">${opts([0,5,10,15,20,25,30].map(x=>[x,x+"% off"]),cp.discount)}</select></label><label>Value / teaching share<select id="cV">${opts(sh,cp.value)}</select></label><label>Product-focused share<select id="cP">${opts(sh,cp.product)}</select></label><label>Promo share<select id="cR">${opts(sh,cp.promo)}</select></label><label>Subject line style<select id="cS">${opts(SUBJ,cp.subj)}</select></label></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="cSave">Use this plan from next week</button></div>
+ <details><summary style="cursor:pointer;font-weight:600">A/B test subject line style</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">${ts?`<p class="muted">A subject line test is already ${ts.status}.</p>`:`<label>Version B style<select id="sB">${opts(SUBJ,cp.subj==="plain"?"curiosity":"plain")}</select></label><button class="btn" id="sTest">Queue test (half a day)</button>`}</div></details></div>
+ ${G.bf?bfCard(G):""}
+ <div class="card"><h3 style="margin-bottom:8px">Recent campaigns</h3>${log.length?`<div class="tablewrap"><table><thead><tr><th>Week</th><th>Type</th><th>Audience</th><th>Sent</th><th>Open</th><th>Click</th><th>Unsub</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>${log.map(c=>`<tr><td>${c.w}</td><td style="font-family:var(--body)">${{value:"Value",product:"Product",promo:"Promo"}[c.type]}</td><td>${num(c.aud)}</td><td>${num(c.sent)}</td><td>${pct(c.open)}</td><td>${pct(c.click,2)}</td><td>${pct(c.unsub,2)}</td><td>${fmtD(Math.round(c.orders*10)/10)}</td><td>${gbp(c.rev)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">No campaigns sent yet. Advance a week.</p>`}</div>`;
+ $("cSave").onclick=()=>{const n={perWeek:+$("cK").value,audience:$("cA").value,discount:+$("cD").value,value:+$("cV").value,product:+$("cP").value,promo:+$("cR").value,subj:$("cS").value};if(n.perWeek>0&&n.value+n.product+n.promo===0){lnote("cSave","Set at least one campaign type share above 0%.",true);return}if(Object.keys(n).every(k=>String(n[k])===String(cp[k]))){lnote("cSave","That's already your plan, so nothing changed.",true);return}G.cfg.camp=n;G.log.push({w:G.week,t:`Campaign plan: ${n.perWeek}/week to ${AUD_NAME[n.audience].toLowerCase()}, mix ${n.value}/${n.product}/${n.promo} value/product/promo, ${n.discount}% promo discount, ${n.subj} subject lines`});saveLife();renderLife();lnote("cSave",`Plan saved: ${n.perWeek}/week to ${AUD_NAME[n.audience].toLowerCase()}. It starts when you advance to week ${G.week+1}.`)};
+ if($("bfSave"))$("bfSave").onclick=()=>{const n={disc:+$("bfD").value,sends:+$("bfK").value,aud:$("bfA").value,existing:$("bfE").value==="true"},o=G.bf.plan;if(Object.keys(n).every(k=>String(n[k])===String(o[k]))){lnote("bfSave","That's already the plan, so nothing changed.",true);return}G.bf.plan=n;G.log.push({w:G.week,t:`Black Friday plan: ${n.disc}% off, ${n.sends} email${n.sends===1?"":"s"} in sale week to ${AUD_NAME[n.aud].toLowerCase()}, ${n.existing?"existing subscribers can use the code":"new customers only"}`});saveLife();renderLife();lnote("bfSave","Black Friday plan saved. It runs in week "+G.bf.week+".")};
+ if($("sTest"))$("sTest").onclick=()=>{const B={subj:$("sB").value};if(B.subj===cp.subj){toast("Version B must differ.");return}const id="t"+(++G.tid);G.tests.push({id,kind:"subj",B,status:"queued",a:{n:0,x:0},b:{n:0,x:0},label:`Campaign subject lines: ${cp.subj} vs ${B.subj}`,metric:"Open rate"});lq("A/B test: campaign subject lines",.5,{kind:"test",tid:id})};
+}
+function bfCard(G){const P=G.bf.plan,bw=G.bf.week,lock=G.week>=bw,r=G.rows[bw];
+ return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Black Friday plan (week ${bw})</h3>
+ ${lock?`<p>Ran in week ${bw}: ${P.disc}% off, ${P.sends} email${P.sends===1?"":"s"} to ${esc(AUD_NAME[P.aud].toLowerCase())}, ${P.existing?"existing subscribers could use the code":"new customers only"}.</p>${r?`<p class="muted" style="font-size:14px">Sale week: ${num(r.first)} new subscribers (week 0: ${num(G.rows[0].first)}), revenue ${gbp(r.rev)} (week 0: ${gbp(G.rows[0].rev)}), spam complaints ${pct(r.complaint,3)}.</p>`:""}`:
+ `<p class="muted" style="font-size:13px">In sale week your normal campaign plan is replaced by these sale emails. Shoppers are in a buying mood and traffic roughly doubles. Planning costs no build time; the plan locks when the sale starts.</p>
+ <div class="grid3" style="gap:10px"><label>Discount<select id="bfD">${opts([0,10,15,20,25,30,40].map(x=>[x,x+"% off"]),P.disc)}</select></label><label>Emails in sale week<select id="bfK">${opts([1,2,3,4,5,6].map(x=>[x,x]),P.sends)}</select></label><label>Who gets them<select id="bfA">${objOpts(AUD_NAME,P.aud)}</select></label><label>Existing subscribers<select id="bfE">${opts([["true","Can use the code on their next box"],["false","New customers only"]],String(P.existing))}</select></label></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="bfSave">Save Black Friday plan</button></div>`}</div>`}
+function lCust(G){
+ const b=G.subs,S=b.reduce((a,x)=>a+x,0),q=onboardQ(G.seqs.onboard),C=G.cfg;
+ const rate=i=>LT.churnM[i]*(i<3?q:1)*(C.preRenewal?.95:1)*(C.pause?.9:1)*(i<2?1+G.dsc*.7:1+G.dsc*.25)*(1-LT.save[C.saveOffer]);
+ const R=G.reasons,rt=R.notice+R.price+R.much+R.other;
+ const l4=G.rows.slice(-4),canc=l4.reduce((a,r)=>a+r.cancels,0),sv=l4.reduce((a,r)=>a+r.saves,0),re=l4.reduce((a,r)=>a+r.reacts,0);
+ $("lifeBody").innerHTML=`<div class="tiles">${lifeTile("Active subscribers",num(S))}${lifeTile("Cancellation attempts, 4 weeks",num(canc))}${lifeTile("Saved by save offer",canc?pct(sv/canc,0):"–",num(sv)+" people")}${lifeTile("Won back, 4 weeks",num(re))}${lifeTile("Failed payments, 4 weeks",num(l4.reduce((a,r)=>a+(r.failed||0),0)),"renewals that didn't go through")}${lifeTile("Discount-acquired share",pct(G.dsc,0),"of subscribers")}</div>
+ <div class="card"><h3 style="margin-bottom:8px">Subscribers by tenure</h3><div class="tablewrap"><table><thead><tr><th>Tenure</th><th>Subscribers</th><th>Share</th><th>Monthly churn now</th></tr></thead><tbody>${["Month 1","Month 2","Month 3","Months 4 to 6","Month 7+"].map((n,i)=>`<tr><td style="font-family:var(--body)">${n}</td><td>${num(b[i])}</td><td>${pct(b[i]/S,0)}</td><td>${pct(rate(i))}</td></tr>`).join("")}</tbody></table></div><p class="muted" style="font-size:13px;margin-top:8px">Most subscription brands lose the most people in the first three months.</p></div>
+ <div class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Why people cancel${G.week?"":" (from week 1)"}</h3>${rt?[["notice","Didn't notice a difference"],["price","Too expensive"],["much","Have too much product"],["other","Other"]].map(([k,n])=>`<div style="display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px"><span>${n}</span><div style="height:12px;background:var(--panel2);border-radius:99px;overflow:hidden"><div style="height:100%;width:${R[k]/rt*100}%;background:var(--accent)"></div></div><span style="font-family:var(--mono);font-size:12.5px;text-align:right">${pct(R[k]/rt,0)}</span></div>`).join(""):`<p class="muted">Cancellation survey answers show up after the first week.</p>`}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Retention settings</h3>
+ <div class="grid3" style="gap:10px"><label>Pause option<select id="kP">${opts([["false","Off"],["true","On (3 days to build)"]],String(cfgVal(G,"pause")))}</select></label><label>Save offer when cancelling<select id="kS">${objOpts(SAVE_NAME,cfgVal(G,"saveOffer"))}</select></label><label>Pre-renewal reminder<select id="kR">${opts([["false","Off"],["true","On (1 day)"]],String(cfgVal(G,"preRenewal")))}</select></label></div>
+ <p class="muted" style="font-size:13px">Paused subscribers aren't billed. Discount saves keep people but cost 60% of a box each and attract more cancellations later. The onboarding and win-back sequences are in the Sequences tab.</p>
+ <button class="btn primary" id="kSave">Queue changes</button></div>`;
+ $("kSave").onclick=()=>{const pairs=[["pause",$("kP").value==="true",`Pause option ${$("kP").value==="true"?"on":"off"}`],["saveOffer",$("kS").value,`Save offer: ${SAVE_NAME[$("kS").value]}`],["preRenewal",$("kR").value==="true",`Pre-renewal reminder ${$("kR").value==="true"?"on":"off"}`]];let n=0;for(const [p,v,l] of pairs)if(String(v)!==String(cfgVal(G,p))){lq(l,CFG_COST[p],{kind:"cfg",path:p,value:v});n++}lnote("kSave",n?`Added ${n} change${n>1?"s":""} to the build queue (see the Build queue tab).`:"Nothing changed.",!n)};
+}
+function zconf(a,b){if(!a.n||!b.n)return null;const pA=a.x/a.n,pB=b.x/b.n,p=(a.x+b.x)/(a.n+b.n),se=Math.sqrt(p*(1-p)*(1/a.n+1/b.n));if(!se)return null;const z=Math.abs(pB-pA)/se;const t=1/(1+.2316419*z),d=.3989423*Math.exp(-z*z/2),pr=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return 1-2*pr}
+function lTests(G){
+ const T=[...G.tests].reverse();
+ $("lifeBody").innerHTML=`<div class="card"><p class="muted" style="font-size:14px">Set up tests from the Acquisition, Sequences and Campaigns tabs. Each runs on half the traffic, list or sign-ups. The usual bar is 95% confidence. Small samples swing about, so give tests time, especially sequence tests, which need sign-ups to finish the sequence.</p></div>
+ ${T.length?T.map(t=>{const c=zconf(t.a,t.b),pA=t.a.n?t.a.x/t.a.n:0,pB=t.b.n?t.b.x/t.b.n:0,up=pA?pB/pA-1:0,dp=t.kind==="seq"?2:t.kind==="popup"?2:1;
+  return `<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(t.label)}</h3><span class="pill ${t.status==="running"?"tried":t.status==="done"?"done":"new"}">${t.status==="running"?`Running since week ${t.startW}`:t.status==="done"?esc(t.result||"Finished"):"In build queue"}</span></div>
+  ${t.status==="queued"?"":`<div class="tablewrap"><table><thead><tr><th>Version</th><th>${t.kind==="seq"?"People entered":t.kind==="popup"?"Visitors":"Emails delivered"}</th><th>${t.kind==="seq"?"Buyers":t.kind==="popup"?"Sign-ups":"Opens"}</th><th>${esc(t.metric)}</th>${t.kind==="seq"?"<th>Unsub per person</th>":""}</tr></thead><tbody><tr><td>A (live)</td><td>${num(t.a.n)}</td><td>${fmtD(Math.round(t.a.x*10)/10)}</td><td>${pct(pA,dp)}</td>${t.kind==="seq"?`<td>${t.a.n?pct((t.a.u||0)/t.a.n,1):"–"}</td>`:""}</tr><tr><td>B</td><td>${num(t.b.n)}</td><td>${fmtD(Math.round(t.b.x*10)/10)}</td><td>${pct(pB,dp)}</td>${t.kind==="seq"?`<td>${t.b.n?pct((t.b.u||0)/t.b.n,1):"–"}</td>`:""}</tr></tbody></table></div>
+  <p style="font-size:14px">${t.a.n&&t.b.n?`B is <b>${up>=0?"+":""}${(up*100).toFixed(1)}%</b> against A. Confidence that the difference is real: <b>${c==null?"–":pct(c,0)}</b>${c!=null&&c<.95?" (not yet at 95%)":""}.`:"Waiting for data."}</p>
+  ${t.status==="running"?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-roll="${t.id}">Roll out B</button><button class="btn" data-keep="${t.id}">Keep A and end the test</button></div>`:""}`}</div>`}).join(""):`<div class="card"><p class="muted">No tests yet.</p></div>`}`;
+ $("lifeBody").onclick=e=>{const r=e.target.closest("[data-roll]"),k=e.target.closest("[data-keep]");if(!r&&!k)return;const t=G.tests.find(x=>x.id===(r||k).dataset[r?"roll":"keep"]);if(!t||t.status!=="running")return;const c=zconf(t.a,t.b),pA=t.a.n?t.a.x/t.a.n:0,pB=t.b.n?t.b.x/t.b.n:0;
+  if(r){if(t.kind==="popup")Object.assign(G.cfg.popup,t.B);else if(t.kind==="seq"){G.seqs[t.target]=dc(t.B);G.since[t.target]=G.week;delete G.sstats[t.target+":A"];fixFlow(G,t.target)}else G.cfg.camp.subj=t.B.subj}
+  t.status="done";t.endW=G.week;t.conf=c??0;t.correct=r?pB>pA:pB<=pA;t.result=`${r?"Rolled out B":"Kept A"} in week ${G.week}${c!=null?` at ${pct(c,0)} confidence`:""}`;G.log.push({w:G.week,t:`Test ended: ${t.label}. ${t.result}.`});saveLife();renderLife()};
+}
+function lChanges(G){
+ $("lifeBody").innerHTML=`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Build queue</h3><p class="muted" style="font-size:13.5px">Your team has ${(G.cap||LIFE.cap)} days a week. Items are built in order, so put the most important first.</p>${G.queue.length?G.queue.map((q,i)=>`<div class="mrow" style="cursor:default"><span><b>${esc(q.label)}</b><br><span class="muted" style="font-size:13px">${fmtD(q.cost)} days${q.left<q.cost?` · ${fmtD(q.cost-q.left)} done`:""} · live in week ${eta(G,i)}</span></span><span style="display:flex;gap:6px">${i>0?`<button class="btn" data-up="${i}" aria-label="Move up">↑</button>`:""}${q.left===q.cost?`<button class="btn" data-x="${i}">Cancel</button>`:""}</span></div>`).join(""):`<p class="muted">Nothing queued.</p>`}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:6px"><h3>Decision log</h3>${G.log.length?[...G.log].reverse().map(l=>`<div class="ev"><span class="m">W${l.w}</span><span>${esc(l.t)}</span></div>`).join(""):`<p class="muted">Your decisions will be logged here, and Sam reads them in the debrief.</p>`}</div>`;
+ $("lifeBody").onclick=e=>{const u=e.target.closest("[data-up]"),x=e.target.closest("[data-x]");if(u){const i=+u.dataset.up;[G.queue[i-1],G.queue[i]]=[G.queue[i],G.queue[i-1]];saveLife();renderLife()}if(x){const i=+x.dataset.x,q=G.queue[i];if(q.patch.kind==="test"){const t=G.tests.find(t=>t.id===q.patch.tid);if(t)G.tests.splice(G.tests.indexOf(t),1)}G.queue.splice(i,1);G.log.push({w:G.week,t:"Cancelled: "+q.label});saveLife();renderLife()}};
+}
+function seqOutline(s,cust){let d=0;return s.emails.length?s.emails.map(e=>{d+=e.gap;return `day ${d} ${e.type} (${e.subj})`}).join(", ")+(cust?"":`; code ${s.discount}% off`):"none (people go straight to the main list)"}
+function cfgOutline(c){return `Pop-up: ${c.popup.on?`${OFFER_NAME[c.popup.offer]}, ${TIMING_NAME[c.popup.timing].toLowerCase()}, to ${DEST_NAME[c.popup.dest].toLowerCase()}`:"off"}. Lead magnet: ${c.lead.on?`${LEAD_NAME[c.lead.type]}, to ${DEST_NAME[c.lead.dest].toLowerCase()}`:"off"}. Double opt-in ${c.doi?"on":"off"}. Sunset: ${SUNSET_NAME[c.sunset]}. Campaigns: ${c.camp.perWeek}/week to ${AUD_NAME[c.camp.audience].toLowerCase()}, mix ${c.camp.value}/${c.camp.product}/${c.camp.promo} value/product/promo, ${c.camp.discount}% promo discount, ${c.camp.subj} subjects. Pause ${c.pause?"on":"off"}. Save offer: ${SAVE_NAME[c.saveOffer]}. Pre-renewal reminder ${c.preRenewal?"on":"off"}.`}
+function lifeSummary(run){
+ const G=run.G,M=LMISSIONS.find(m=>m.id===run.mission),r=G.rows,H=G.week;
+ const S0=G.start||lifeNew(run.mission);
+ const cps=[...new Set([0,Math.floor(H/4),Math.floor(H/2),Math.floor(H*3/4),H])].filter(w=>r[w]);
+ const sg=x=>x.sign.popup+x.sign.lead+x.sign.footer;
+ const lines=[["MRR",x=>gbp(x.mrr)],["Active subscribers",x=>num(x.S)],["New subscribers that week",x=>num(x.first)],["Monthly churn",x=>pct(x.churn)],["Sign-ups that week",x=>num(sg(x))],["Engaged share of list",x=>pct(x.eng/x.list,0)],["Inbox placement",x=>pct(x.inbox)],["Spam complaints per send",x=>pct(x.complaint,3)]];
+ const tbl=lines.map(([n,f])=>`- ${n}: ${cps.map(w=>`week ${w} ${f(r[w])}`).join(" | ")}`).join("\n");
+ const src=["popup","lead","footer"].map(s=>{const cr=cohortRate(G,s);return `- ${SRC_NAME[s]}: ${num(G.src[s].sign)} sign-ups over the run, opt-in ${G.src[s].seen?pct(G.src[s].sign/G.src[s].seen,2):"n/a"}, bought within 30 days ${cr==null?"n/a":pct(cr)}`}).join("\n");
+ const seqs=Object.keys(SEQ_NAME).map(k=>`- ${SEQ_NAME[k]}: start ${seqOutline(S0.seqs[k],SEQ_KIND[k]==="customer")}. Now: ${seqOutline(G.seqs[k],SEQ_KIND[k]==="customer")}`).join("\n");
+ const tests=G.tests.map(t=>{const c=zconf(t.a,t.b);return `- ${t.label}: A ${t.a.n?pct(t.a.x/t.a.n,2):"n/a"} vs B ${t.b.n?pct(t.b.x/t.b.n,2):"n/a"} (${t.metric}), confidence ${c==null?"n/a":pct(c,0)}, ${t.status==="done"?t.result:t.status}`}).join("\n")||"- None";
+ return `BUSINESS: Rooted, a DTC women's health supplement subscription at £29 a month, gross margin 68%. CRM owns email, retention and the website sign-up points.
+MISSION (lifecycle, played week by week, ${M.weeks} weeks): ${M.title}. ${M.brief}
+${M.goal?`GOAL: ${M.goal}. OUTCOME: ${run.ok?"Complete":"Not achieved"}. ${run.goalVal||""}`:"MODE: Sandbox, no goal."}
+Weeks played: ${H}. Team capacity: ${(G.cap||LIFE.cap)} build days a week; changes queue and go live when built.
+STARTING SETUP: ${cfgOutline(S0.cfg)}
+SETUP NOW: ${cfgOutline(G.cfg)}
+SEQUENCES:
+${seqs}
+KPIs AT CHECKPOINTS:
+${tbl}
+SIGN-UP SOURCES:
+${src}
+A/B TESTS:
+${tests}
+${M.diag?`HEALTH CHECK: the three hidden weak areas were ${(G.hidden||[]).map(id=>{const p=PROBLEMS.find(x=>x.id===id);return `${p.area} (${p.what}) [${p.fixed(G)?"fixed by the end":"NOT fixed"}]`}).join("; ")}. His diagnosis: ${G.diagnosis?`locked in at week ${G.diagW}: ${G.diagnosis.map(id=>PROBLEMS.find(p=>p.id===id).area).join(", ")}`:"never locked in"}. Healthy areas that ended below standard: ${PROBLEMS.filter(p=>!(G.hidden||[]).includes(p.id)&&!p.fixed(G)).map(p=>p.area).join(", ")||"none"}. Ask how he spotted each one (or what he looked at instead), and what evidence would have pointed to anything he missed.
+`:""}${M.id==="L4"?"TURNAROUND: the predecessor mailed the whole list (including 30k+ lapsed) five times a week with 80% promos and curiosity subjects, so reputation and inbox placement were collapsing. The pop-up dumped 15%-off sign-ups straight onto the list, lead-magnet sign-ups got four hard offers in four days, onboarding was two upsells, the save offer was a heavy discount and win-back offered 40% off. The key judgement: promos were genuinely driving orders, so the fix was mainly who they went to (hygiene) before cutting volume, then retention and acquisition. Ask what he fixed first and why, and what he kept from the predecessor.\n":""}${G.surpOn?`SURPRISE MODE: he chose to play with random events he didn't control. Told events arrived as colleague messages; silent ones only showed in the data. Events this run:
+${(G.surp||[]).map(ev=>{const S=SURPRISES.find(s=>s.id===ev.id),r=surpResp(G,ev);return `- ${S.title} [${S.kind==="told"?`told by ${S.from} in week ${ev.m}`:"silent"}], weeks ${ev.s} to ${ev.e}: ${ev.none?"no effect (nothing routed into a sequence)":surpWhat(ev)} Setup when it started: ${ev.snap?cfgOutline(ev.snap):"n/a"} His first related change: ${r?`week ${r.w}: ${r.t}`:"none"}. Strong response: ${S.strong}`}).join("\n")}
+For each silent event, ask when he noticed and which number tipped him off (or, if he missed it, what he would watch for next time). For told events, ask how he weighed the message against the data, especially if the founder asked him to match a discount.
+`:""}${M.id==="L6"?`BLACK FRIDAY: sale in week ${G.bf.week}. Inherited plan: 40% off, 5 emails to everyone, existing subscribers could use the code. His plan: ${G.bf.plan.disc}% off, ${G.bf.plan.sends} emails to ${AUD_NAME[G.bf.plan.aud].toLowerCase()}, ${G.bf.plan.existing?"existing subscribers included":"new customers only"}. Model rules: sale week doubles traffic and lifts buying intent; sale emails to lapsed people spike complaints; a code for existing subscribers gives away revenue on boxes they'd have paid for anyway; customers acquired at deeper discounts cancel much faster in the following weeks. Ask how he chose the discount and audience, what he expected the sale cohort to do afterwards, and whether he'd have argued with the founder about running it at all.
+`:""}${M.id==="L7"?`TESTS: ${G.tests.map(t=>`${t.label}: ${t.status==="done"?`ended week ${t.endW} at ${pct(t.conf||0,0)} confidence, ${t.correct?"right call":"WRONG call"}`:t.status}`).join("; ")||"none"}. Model rules: subject-line tests get huge samples so they settle fast; pop-up tests take weeks; sequence tests rarely reach 95% in 16 weeks because few people enter them. Ask how he chose what to test, how he handled tests that weren't reaching significance, and what he'd do with a result that contradicted best practice.
+`:""}${M.id==="L8"?"HALF THE TEAM: 1.5 build days a week. Campaign plan changes cost nothing; sequences and settings cost build days. Ask how he ranked the backlog, what he deliberately left broken, and why.\n":""}${M.id==="L9"?"MONTH-ONE CLIFF: inherited instant 15%-off pop-up, 3-offer welcome, promo-heavy 25%-off campaigns, onboarding of two upsells, no save offer. Month-1 churn is driven by the onboarding experience, discount-driven sign-ups, and what happens when someone tries to cancel. Ask how he found where people were dropping out, and how he protected sign-ups while fixing retention.\n":""}DECISION LOG (week: action):
+${G.log.map(l=>`- W${l.w}: ${l.t}`).join("\n")||"- No decisions logged"}
+NOTE: Simplified simulation. Its rules include: lead-magnet sign-ups have content intent and respond badly to early hard offers; value, story and proof emails build trust that lifts later offer conversion; tight gaps raise unsubscribes; promo campaigns drive orders but lapsed and at-risk mailing hurts deliverability; onboarding with education and a check-in in the first 5 weeks cuts month 1 to 3 churn; pause and save offers keep subscribers but cost revenue; discount-acquired customers churn faster; tests split traffic 50/50 and confidence comes from a two-proportion z-test.`;
+}
+function renderLifeHome(){
+ const runs=RUNS.filter(r=>r.kind==="life");
+ $("lifeList").innerHTML=LMISSIONS.map(m=>{const rs=runs.filter(r=>r.mission===m.id),open=rs.find(r=>(r.week??r.G?.week??0)<m.weeks),won=rs.some(r=>r.ok);
+  return `<div class="card biz"><div style="display:flex;justify-content:space-between;gap:8px"><span class="tag">${m.weeks} weeks</span>${won?`<span class="pill done">Complete</span>`:rs.length?`<span class="pill tried">${rs.length} ${rs.length===1?"run":"runs"}</span>`:""}</div><div><h2>${esc(m.title)}</h2><p class="muted" style="font-size:14px">${esc(m.goal||m.brief)}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${open?`<button class="btn primary" data-lcont="${esc(open.id)}">Continue (week ${open.week??open.G.week})</button><button class="btn" data-lnew="${m.id}">Start again</button>`:`<button class="btn primary" data-lnew="${m.id}">Start</button>`}</div><label style="display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);cursor:pointer"><input type="checkbox" data-surp="${m.id}"> Surprise mode for a new start</label></div>`}).join("");
+}
+document.addEventListener("click",e=>{const n=e.target.closest("[data-lnew]"),c=e.target.closest("[data-lcont]");if(n){const t=document.querySelector(`[data-surp="${n.dataset.lnew}"]`);startLife(n.dataset.lnew,!!(t&&t.checked))}if(c){const r=RUNS.find(x=>x.id===c.dataset.lcont);if(r)openLifeRun(r)}});
+/* ===================== END LIFECYCLE UI ===================== */
+
+/*LIFE-END*/
+renderHome();
+initCaps();
+</script>
